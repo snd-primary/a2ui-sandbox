@@ -1,0 +1,109 @@
+.yw-card {
+  background: #fffaf3;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 6px 20px rgba(180, 120, 60, 0.15);
+  font-family: "Hiragino Maru Gothic ProN", "M PLUS Rounded 1c", sans-serif;
+  color: #4a3a2a;
+}
+.yw-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.yw-title {
+  margin: 0;
+  font-size: 20px;
+  color: #c0652b;
+}
+.yw-caption {
+  margin: -8px 0 0;
+  font-size: 13px;
+  color: #8a7560;
+}
+.yw-body {
+  margin: 0;
+}
+.yw-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.yw-label {
+  font-weight: bold;
+  font-size: 14px;
+}
+.yw-hint {
+  margin-left: 8px;
+  font-size: 11px;
+  font-weight: normal;
+  background: #f3dfc8;
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+.yw-input {
+  font: inherit;
+  padding: 10px 14px;
+  border: 2px solid #ecd9c4;
+  border-radius: 12px;
+  background: #fff;
+  outline: none;
+}
+.yw-input:focus {
+  border-color: #e8914f;
+}
+.yw-invalid {
+  border-color: #e57373;
+}
+.yw-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+}
+.yw-tile {
+  font: inherit;
+  font-size: 13px;
+  padding: 12px 8px;
+  border: 2px solid #ecd9c4;
+  border-radius: 14px;
+  background: #fff;
+  color: inherit;
+  cursor: pointer;
+}
+.yw-on {
+  border-color: #e8914f;
+  background: #fde7d3;
+  font-weight: bold;
+}
+.yw-error {
+  font-size: 12px;
+  color: #d9534f;
+}
+.yw-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.yw-button {
+  font: inherit;
+  font-weight: bold;
+  padding: 12px 36px;
+  border: none;
+  border-radius: 999px;
+  background: #ecd9c4;
+  color: #4a3a2a;
+  cursor: pointer;
+}
+.yw-primary {
+  background: #e8914f;
+  color: #fff;
+}
+.yw-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.yw-button .yw-body {
+  color: inherit;
+}

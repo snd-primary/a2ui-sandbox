@@ -1,0 +1,87 @@
+.kc-card {
+  border: 2px solid #222;
+  background: #fff;
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+  color: #111;
+}
+.kc-column > div + div {
+  border-top: 1px solid #222;
+}
+.kc-title {
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 18px;
+  text-align: center;
+  letter-spacing: 0.2em;
+  background: #222;
+  color: #fff;
+}
+.kc-caption,
+.kc-body {
+  margin: 0;
+  padding: 6px 12px;
+  font-size: 12px;
+}
+.kc-row {
+  display: grid;
+  grid-template-columns: 9em 1fr;
+}
+.kc-label {
+  padding: 8px;
+  font-size: 12px;
+  background: #eee;
+  border-right: 1px solid #222;
+}
+.kc-field {
+  padding: 6px 8px;
+}
+.kc-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: none;
+  border-bottom: 1px dotted #555;
+  font: inherit;
+  font-size: 14px;
+  padding: 2px 0;
+  background: transparent;
+}
+.kc-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 13px;
+}
+.kc-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.kc-error {
+  color: #b00;
+  font-size: 11px;
+  margin-top: 2px;
+}
+.kc-actions {
+  padding: 10px;
+  text-align: center;
+}
+.kc-button {
+  font: inherit;
+  padding: 6px 28px;
+  border: 2px solid #222;
+  border-radius: 0;
+  background: #fff;
+  cursor: pointer;
+}
+.kc-primary {
+  background: #222;
+  color: #fff;
+}
+.kc-button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.kc-button .kc-body {
+  padding: 0;
+  font-size: 14px;
+}

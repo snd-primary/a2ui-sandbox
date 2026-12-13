@@ -1,0 +1,121 @@
+import {useMemo, useRef, useState} from 'react';
+import type {Catalog} from '@a2ui/web_core';
+import type {ReactCatalogComponent} from '@a2ui/react';
+import {basicCatalog, createProcessor} from '../a2ui/processor';
+import {SurfaceHost} from '../a2ui/SurfaceHost';
+import {kicchiriCatalog} from '../catalogs/kicchiri';
+import {yawarakaCatalog} from '../catalogs/yawaraka';
+
+// 段階3: 相談文 → サーバー（Gemini）→ A2UI メッセージ → 描画。
+// フォームを送信すると、そのアクションをまたサーバーに送り、次の画面をもらう。
+
+const CATALOGS: Record<string, Catalog<ReactCatalogComponent>> = {
+  標準: basicCatalog,
+  きっちり: kicchiriCatalog,
+  やわらか: yawarakaCatalog,
+};
+
+type Turn = {
+  text: string; // AI の地の文
+  messages: unknown[]; // A2UI 1.0 のメッセージ（サーバーで変換・検証済み）
+  raw: string; // AI が実際に書いたもの（A2UI Express）
+};
+
+const EXAMPLE = '親から相続した実家が空き家になっています。雨漏りもしていて、できれば売りたいと思っています。私は東京に住んでいて、物件は長野県上田市です。';
+
+export function Stage3Agent() {
+  const [consultation, setConsultation] = useState(EXAMPLE);
+  const [catalogName, setCatalogName] = useState('標準');
+  const [turn, setTurn] = useState<Turn | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  // Gemini 側の会話 ID。2ターン目以降はこれを送って会話を続ける
+  const interactionId = useRef<string | undefined>(undefined);
+
+  async function send(body: {consultation?: string; action?: unknown}) {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/turn', {
+        method: 'POST',
+        headers: {'content-type': 'application/json'},
+        body: JSON.stringify({...body, interactionId: interactionId.current}),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? res.statusText);
+      interactionId.current = data.interactionId;
+      setTurn({text: data.text, messages: data.messages, raw: data.raw});
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function start() {
+    interactionId.current = undefined; // 新しい相談は会話をリセット
+    void send({consultation});
+  }
+
+  // AI の返答が来るたび（またはカタログを切り替えるたび）に processor を作り直して描画する。
+  // ボタンのアクションは onAction でサーバーへ送り返す。
+  const processor = useMemo(() => {
+    if (!turn) return null;
+    const p = createProcessor(CATALOGS[catalogName], catalogName, action => void send({action}));
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    p.processMessages(structuredClone(turn.messages) as any);
+    return p;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [turn, catalogName]);
+
+  return (
+    <div className="stage3">
+      <section className="ask">
+        <label className="ask-label" htmlFor="consultation">相談文</label>
+        <textarea
+          id="consultation"
+          rows={4}
+          value={consultation}
+          onChange={e => setConsultation(e.target.value)}
+        />
+        <div className="ask-row">
+          <button onClick={start} disabled={loading || !consultation.trim()}>
+            {loading ? 'AIが画面を組み立て中…' : '相談する'}
+          </button>
+          <span className="catalog-switch">
+            カタログ:
+            {Object.keys(CATALOGS).map(name => (
+              <label key={name}>
+                <input
+                  type="radio"
+                  name="catalog"
+                  checked={catalogName === name}
+                  onChange={() => setCatalogName(name)}
+                />
+                {name}
+              </label>
+            ))}
+          </span>
+        </div>
+      </section>
+
+      {error && <p className="error">エラー: {error}</p>}
+
+      {turn && (
+        <section className="answer">
+          {turn.text && <p className="ai-text">🤖 {turn.text}</p>}
+          {/* key を変えると SurfaceHost が作り直される */}
+          {processor && <SurfaceHost key={`${catalogName}-${turn.raw.length}`} processor={processor} />}
+          <details className="debug">
+            <summary>AI が書いたもの（A2UI Express）</summary>
+            <pre>{turn.raw}</pre>
+          </details>
+          <details className="debug">
+            <summary>変換後の A2UI 1.0 メッセージ（JSON）</summary>
+            <pre>{JSON.stringify(turn.messages, null, 2)}</pre>
+          </details>
+        </section>
+      )}
+    </div>
+  );
+}

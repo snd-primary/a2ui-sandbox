@@ -1,0 +1,166 @@
+/* 標準カタログは OS のダークモードに自動で追従する（color-scheme: light dark）。
+   このアプリは明るい背景で作っているので、ライトに固定する。
+   index.html の <html class="a2ui-light"> と合わせて効く。 */
+:root {
+  color-scheme: light;
+  color: #222;
+}
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f6f6f6;
+}
+.page {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px;
+}
+.note {
+  color: #666;
+  font-size: 14px;
+}
+.panes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+.pane-title {
+  font-size: 14px;
+  color: #555;
+  margin: 0 0 8px;
+}
+.empty {
+  color: #888;
+}
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.tabs button {
+  font: inherit;
+  padding: 6px 14px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+.tabs button.active {
+  background: #222;
+  color: #fff;
+  border-color: #222;
+}
+.stage3 {
+  max-width: 720px;
+}
+.ask {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.ask-label {
+  font-weight: bold;
+}
+.ask textarea {
+  font: inherit;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+.ask-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.ask-row button {
+  font: inherit;
+  padding: 8px 20px;
+  border-radius: 8px;
+  border: none;
+  background: #1a73e8;
+  color: #fff;
+  cursor: pointer;
+}
+.ask-row button:disabled {
+  opacity: 0.5;
+}
+.catalog-switch {
+  display: inline-flex;
+  gap: 10px;
+  font-size: 14px;
+}
+.ai-text {
+  background: #fff;
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+.error {
+  color: #c00;
+}
+.debug {
+  margin-top: 12px;
+  font-size: 12px;
+}
+.debug pre {
+  background: #222;
+  color: #eee;
+  padding: 10px;
+  border-radius: 6px;
+  overflow: auto;
+  max-height: 360px;
+}
+.eval-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+.eval-cases {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.eval-cases button {
+  font: inherit;
+  padding: 4px 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+.eval-cases button.active {
+  background: #222;
+  color: #fff;
+}
+.eval-body {
+  display: grid;
+  grid-template-columns: minmax(360px, 1fr) minmax(360px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.eval-consultation {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-left: 4px solid #ccc;
+  background: #fff;
+  font-size: 14px;
+}
+.eval-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  font-size: 13px;
+}
+.eval-table td {
+  border-bottom: 1px solid #eee;
+  padding: 6px 8px;
+  vertical-align: top;
+}
+.eval-table tr.ng td {
+  background: #fff3f3;
+}
