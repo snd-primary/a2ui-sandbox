@@ -56,3 +56,18 @@ CATALOG=basic pnpm eval  # 汎用部品だけで生成させる（省略時は�
 - `server/index.ts` … agent.ts を HTTP（POST /api/turn）で公開するサーバー
 - `server/eval/` … 生成フォームのテストケース（cases.ts）、自動チェック（checks.ts）、実行スクリプト（run.ts）
 - `docs/scenario.md` … ペルソナと、フォームが解決する課題・評価の観点
+
+## Jev 版（TypeSafe AI）と比べる
+
+Gemini 版はそのままに、[Jev](https://typesafe.ai) で組み立てる道を並べてあります（`server/jevAgent.ts`）。
+
+- Gemini … 相談文を読んで、フォーム（A2UI Express）そのものを書く
+- Jev … 「相続した物件か（はい/いいえ）」「売る/貸す/管理/迷い のどれか」などの決まった質問に型つきで答えるだけ。フォームはその答えをもとにテンプレートが組み立てる（部品セットは専用部品あり固定）
+
+使い方:
+
+1. `server/.env` に `TYPESAFE_API_KEY=...` を書く（console.typesafe.ai で発行。有料）
+2. 画面: 段階3 のタブで「AI: Jev」を選んで相談する。生成にかかった秒数が表示される
+3. 評価: `ENGINE=jev pnpm eval`。summary.md に応答時間の平均・中央値が出る
+
+キーなしで配線だけ試すときは `pnpm server:mock`（Jev も固定の答えを返す）。

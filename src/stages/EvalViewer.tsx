@@ -13,6 +13,8 @@ import {akiyaCatalog} from '../catalogs/akiya';
 
 type EvalResult = {
   catalog?: 'akiya' | 'basic'; // どの部品セットで生成させたか（古い結果には無い＝basic）
+  engine?: 'gemini' | 'jev'; // どの AI で生成したか（古い結果には無い＝gemini）
+  elapsedMs?: number; // 生成にかかった時間
   case: {id: string; title: string; consultation: string};
   text: string;
   raw: string;
@@ -116,7 +118,7 @@ export function EvalViewer() {
         <div className="eval-body">
           <section>
             <h2 className="pane-title">
-              {result.case.title}（{result.catalog === 'akiya' ? '専用部品あり' : '汎用部品のみ'}）
+              {result.case.title}（{result.engine === 'jev' ? 'Jev' : 'Gemini'}・{result.catalog === 'akiya' ? '専用部品あり' : '汎用部品のみ'}{result.elapsedMs != null ? `・${(result.elapsedMs / 1000).toFixed(2)} 秒` : ''}）
             </h2>
             <blockquote className="eval-consultation">{result.case.consultation}</blockquote>
             {result.text && <p className="ai-text">🤖 {result.text}</p>}
