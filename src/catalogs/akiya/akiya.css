@@ -1,0 +1,135 @@
+.ak-block {
+  border: 1px solid #e3e3e3;
+  border-radius: 10px;
+  padding: 10px 12px 12px;
+  margin: 0;
+  background: #fff;
+}
+.ak-label {
+  font-weight: bold;
+  font-size: 14px;
+  padding: 0 4px;
+}
+.ak-help {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: #666;
+}
+.ak-input {
+  font: inherit;
+  font-size: 14px;
+  padding: 6px 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  min-width: 0;
+}
+.ak-address {
+  display: grid;
+  grid-template-columns: 7em 9em 1fr;
+  gap: 6px;
+}
+.ak-maplink {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 12px;
+}
+.ak-people {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ak-person {
+  display: grid;
+  grid-template-columns: 8em 1fr auto;
+  gap: 6px;
+}
+.ak-icon-btn,
+.ak-add {
+  font: inherit;
+  font-size: 13px;
+  border: 1px dashed #aaa;
+  border-radius: 6px;
+  background: #fafafa;
+  cursor: pointer;
+  padding: 4px 10px;
+}
+.ak-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+}
+.ak-card,
+.ak-plan {
+  position: relative;
+  font: inherit;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px;
+  border: 2px solid #e3e3e3;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+}
+.ak-card-icon {
+  font-size: 26px;
+}
+.ak-card-title,
+.ak-plan-title {
+  font-weight: bold;
+  font-size: 14px;
+}
+.ak-card-desc,
+.ak-plan-summary {
+  font-size: 12px;
+  color: #666;
+}
+.ak-on {
+  border-color: #1a73e8;
+  background: #eef4fe;
+}
+.ak-check {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  color: #1a73e8;
+  font-weight: bold;
+}
+.ak-plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+.ak-pro {
+  font-size: 12px;
+  color: #1b7a3a;
+}
+.ak-con {
+  font-size: 12px;
+  color: #b3261e;
+}
+.ak-notice {
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+.ak-notice p {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+.ak-info {
+  background: #eef4fe;
+  border-left: 4px solid #1a73e8;
+}
+.ak-warning {
+  background: #fff6e0;
+  border-left: 4px solid #e8a100;
+}
+.ak-urgent {
+  background: #fdecea;
+  border-left: 4px solid #d93025;
+}

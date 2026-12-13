@@ -27,12 +27,17 @@ pnpm dev      # 画面（/api はサーバーに転送される）
 
 キーなしで配線だけ試すなら `pnpm server:mock`（Gemini を呼ばず固定の返答を返す）。
 
+画面の「部品セット」で、AI に使わせるカタログを切り替えられる。
+- **専用部品あり**（akiya）：所在地・相続人・状態カード・方針比較・お知らせ、の空き家相談用の部品を足したカタログ
+- **汎用部品のみ**（basic）：標準カタログだけ。段階2の見た目違いカタログでも描画できる
+
 ### 生成フォームの評価
 
 ```bash
 pnpm eval                # 全ケースを1回ずつ（server/.env の認証を使う）
 pnpm eval main short     # ケースを指定
 REPEAT=3 pnpm eval       # 各ケースを3回（生成はぶれるので傾向を見る）
+CATALOG=basic pnpm eval  # 汎用部品だけで生成させる（省略時は専用部品ありの akiya）
 ```
 
 テストケースは `server/eval/cases.ts`、観点は `docs/scenario.md`。結果は `server/eval/results/<日時>/summary.md` に出る。
@@ -42,7 +47,9 @@ REPEAT=3 pnpm eval       # 各ケースを3回（生成はぶれるので傾向�
 - `src/messages/index.ts` … 段階1で手書きした「売りたい」フォームの A2UI メッセージ
 - `src/a2ui/processor.ts` … MessageProcessor の作成と標準カタログの初期化
 - `src/a2ui/SurfaceHost.tsx` … processor が持つ surface をすべて描画する入れ物
-- `src/catalogs/` … 段階2の自前カタログ（きっちり／やわらか）
+- `src/catalogs/kicchiri`・`yawaraka` … 段階2の自前カタログ（同じ部品の見た目違い）
+- `src/catalogs/akiya` … 空き家相談の専用部品の React 実装
+- `catalog/akiya/catalog.json` … 専用カタログの仕様（AI に渡す JSON Schema）。サーバーが読む
 - `src/stages/Stage2Compare.tsx` … 同じ JSON を3つのカタログで並べて描画
 - `src/stages/Stage3Agent.tsx` … 相談文をサーバーに送り、返ってきた A2UI を描画。送信ボタンで次の画面へ
 - `server/agent.ts` … Gemini を呼び、`@a2ui/agent` で出力を検証して A2UI 1.0 の JSON に変換する本体

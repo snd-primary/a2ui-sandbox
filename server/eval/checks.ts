@@ -16,7 +16,18 @@ export type Field = {
 
 export type CheckResult = {name: string; ok: boolean; detail: string};
 
-const INPUT_COMPONENTS = new Set(['TextField', 'ChoicePicker', 'DateTimeInput', 'CheckBox', 'Slider']);
+// 入力項目として数える部品。後ろの4つは空き家カタログ（catalog/akiya）の専用部品
+const INPUT_COMPONENTS = new Set([
+  'TextField',
+  'ChoicePicker',
+  'DateTimeInput',
+  'CheckBox',
+  'Slider',
+  'AddressInput',
+  'HeirsInput',
+  'ConditionCards',
+  'PlanCompare',
+]);
 
 /** createSurface / updateComponents からコンポーネントとデータモデルを集める */
 function collect(messages: unknown[]) {
@@ -54,14 +65,20 @@ export function extractFields(messages: unknown[]): {fields: Field[]; components
   const fields = components
     .filter(c => INPUT_COMPONENTS.has(String(c.component)))
     .map(c => {
-      const options = Array.isArray(c.options) ? (c.options as Json[]).map(o => str(o.label)) : [];
-      const valueRef = c.value as Json | undefined;
+      // 選択肢の文言（標準の label に加えて、専用部品の title / summary / description も拾う）
+      const options = Array.isArray(c.options)
+        ? (c.options as Json[]).flatMap(o => [str(o.label), str(o.title), str(o.summary), str(o.description)])
+        : [];
+      // AddressInput は value を持たないので、市区町村の欄を初期値の判定に使う
+      const valueRef = (c.component === 'AddressInput' ? c.city : c.value) as Json | undefined;
       const path = valueRef && typeof valueRef === 'object' ? (valueRef['@path'] as string | undefined) : undefined;
       const checks = JSON.stringify(c['@checks'] ?? []);
       return {
         id: String(c.id),
         component: String(c.component),
-        text: [str(c.label), str(c.placeholder), ...options].filter(Boolean).join(' / '),
+        text: [c.component === 'AddressInput' ? '所在地' : '', str(c.label), str(c.description), str(c.placeholder), ...options]
+          .filter(Boolean)
+          .join(' / '),
         initialValue: path ? getPath(dataModel, path) : c.value,
         hasEmailCheck: /"@call":"email"/.test(checks),
       };
