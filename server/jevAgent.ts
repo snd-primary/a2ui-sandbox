@@ -218,11 +218,34 @@ function buildExpress(a: Answers): string {
 }
 
 // 送信を受け取ったとき: Jev は文章を書けないので、入力値を並べた確認カードをテンプレートで返す
+const LABELS: Record<string, string> = {
+  relation: 'ご関係', consent: 'ご本人のご意向', registry: '名義（登記）', heirs: '相続人・共有者', cond: '建物とまわりの状態',
+  access: '現地の確認', plan: '進め方の希望', rent: '家賃・入居の条件', freq: '見回りの頻度', timing: 'ご希望の時期', email: 'メールアドレス',
+};
+// 選択肢の value → 表示名（テンプレートで使っているもの）
+const VALUE_LABELS: Record<string, string> = {
+  self: '所有者ご本人', child: 'お子さま', spouse: '配偶者', other: 'その他', agreed: '本人も同意', guardian: '後見を検討', notYet: 'まだ話していない',
+  deceased: '亡くなった方の名義のまま', done: '相続登記済み', owner: '所有者ご本人の名義', unknown: 'わからない',
+  leak: '雨漏り', worn: '傷み・劣化', stuff: '家財が残っている', garden: '庭木・雑草', complaint: '近所からの苦情',
+  mail: '鍵を郵送', attend: '立ち会い', relative: '親族・知人に依頼', undecided: '未定',
+  agent: '仲介で売る', buyout: '買取', sell: '売る', rent: '貸す', manage: '管理して残す',
+  monthly: '月1回', quarterly: '2〜3か月に1回', storm: '台風・大雪のあと', asap: 'できるだけ早く', '6m': '半年以内', '1y': '1年以内', none: '決めていない',
+};
+function show(key: string, v: unknown): string {
+  if (key === 'heirs' && Array.isArray(v))
+    return v.map(h => [h?.relation, h?.note].filter(Boolean).join('（') + (h?.note ? '）' : '')).filter(Boolean).join('、');
+  if (Array.isArray(v)) return v.map(x => VALUE_LABELS[String(x)] ?? String(x)).join('、');
+  return String(v);
+}
 function buildConfirmation(action: unknown): string {
   const form = ((action as {context?: {form?: Record<string, unknown>}})?.context?.form ?? {}) as Record<string, unknown>;
-  const rows = Object.entries(form)
-    .filter(([, v]) => v !== '' && !(Array.isArray(v) && v.length === 0))
-    .map(([k, v]) => `${k}: ${typeof v === 'string' ? v : JSON.stringify(v)}`.replace(/["\\]/g, ''));
+  const address = [form.pref, form.city, form.detail].filter(Boolean).join(' ');
+  const rows = [
+    ...(address ? [`物件の所在地: ${address}`] : []),
+    ...Object.entries(form)
+      .filter(([k, v]) => k in LABELS && v !== '' && !(Array.isArray(v) && v.length === 0))
+      .map(([k, v]) => `${LABELS[k]}: ${show(k, v)}`),
+  ].map(r => r.replace(/["\\]/g, ''));
   const ids = rows.map((_, i) => `r${i}`);
   return [
     'surface("main")',

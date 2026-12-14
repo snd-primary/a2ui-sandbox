@@ -1,0 +1,266 @@
+import {useMemo, useRef, useState} from 'react';
+import type {Catalog} from '@a2ui/web_core';
+import type {ReactCatalogComponent} from '@a2ui/react';
+import {basicCatalog, createProcessor} from '../a2ui/processor';
+import {SurfaceHost} from '../a2ui/SurfaceHost';
+import {kicchiriCatalog} from '../catalogs/kicchiri';
+import {yawarakaCatalog} from '../catalogs/yawaraka';
+import {akiyaCatalog} from '../catalogs/akiya';
+import './service.css';
+
+// 「本物のサービス」っぽく見せた相談ページ（旧・段階3）。
+// 相談文 → サーバー（Gemini か Jev）→ A2UI メッセージ → 描画。送信するとアクションをまたサーバーへ送る。
+// 開発用の切り替え（AI・部品セット・見た目）と生の出力は、右下の「開発者向け」パネルにまとめてある。
+
+type Engine = 'gemini' | 'jev';
+const ENGINES: Record<Engine, string> = {gemini: 'Gemini', jev: 'Jev'};
+// 部品セット: akiya … 空き家相談の専用部品あり ／ basic … 汎用部品のみ（段階1〜2と同じ標準カタログ）
+type Kit = 'akiya' | 'basic';
+const KITS: Record<Kit, string> = {akiya: '専用部品あり', basic: '汎用部品のみ'};
+// 汎用部品のみのときは、段階2の見た目違いカタログでも描画できる
+const LOOKS: Record<string, Catalog<ReactCatalogComponent>> = {
+  標準: basicCatalog,
+  きっちり: kicchiriCatalog,
+  やわらか: yawarakaCatalog,
+};
+
+type Turn = {
+  engine: Engine;
+  elapsedMs: number;
+  kit: Kit;
+  text: string; // AI の地の文
+  messages: unknown[]; // A2UI 1.0 のメッセージ（サーバーで変換・検証済み）
+  raw: string; // AI が実際に書いたもの（Jev のときは答えと組み立てた Express）
+  afterSubmit: boolean; // フォーム送信への返答か
+};
+
+// 相談文の書き出し例（押すと入力欄に入る）
+const EXAMPLES = [
+  {
+    label: '相続した実家を売りたい',
+    text: '父が亡くなって実家が空き家になっています。長野県上田市です。雨漏りもしていて、近所からも苦情が来ています。売りたいのですが、何から手をつければいいのか分かりません。私は東京に住んでいます。',
+  },
+  {
+    label: '親の代わりに相談したい',
+    text: '80代の父が施設に入ることになり、父が住んでいた上田市の家を売りたいと考えています。父はパソコンが使えないので、娘の私が代わりに相談しています。',
+  },
+  {label: 'まだ何も決めていない', text: '実家が空き家になっていて、どうしたらいいか迷っています。'},
+];
+
+const STEPS = ['状況を書く', '質問に答える', '担当者からご連絡'];
+
+export function ServicePage() {
+  const [consultation, setConsultation] = useState('');
+  const [engine, setEngine] = useState<Engine>('gemini');
+  const [kit, setKit] = useState<Kit>('akiya');
+  const [catalogName, setCatalogName] = useState('標準');
+  const [turn, setTurn] = useState<Turn | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const resultRef = useRef<HTMLElement>(null);
+  // Gemini 側の会話 ID。2ターン目以降はこれを送って会話を続ける
+  const interactionId = useRef<string | undefined>(undefined);
+  // 送信ボタン（processor のコールバック）からも最新の設定を読めるように ref にも持つ
+  const settings = useRef({engine, kit});
+  settings.current = {engine, kit};
+
+  async function send(body: {consultation?: string; action?: unknown}) {
+    setLoading(true);
+    setError(null);
+    requestAnimationFrame(() => resultRef.current?.scrollIntoView({behavior: 'smooth', block: 'start'}));
+    const {engine, kit} = settings.current;
+    const usedKit: Kit = engine === 'jev' ? 'akiya' : kit;
+    try {
+      const res = await fetch('/api/turn', {
+        method: 'POST',
+        headers: {'content-type': 'application/json'},
+        body: JSON.stringify({...body, interactionId: interactionId.current, catalog: usedKit, engine}),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? res.statusText);
+      interactionId.current = data.interactionId;
+      setTurn({
+        engine: data.engine ?? engine,
+        elapsedMs: data.elapsedMs ?? 0,
+        kit: usedKit,
+        text: data.text,
+        messages: data.messages,
+        raw: data.raw,
+        afterSubmit: Boolean(body.action),
+      });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function start() {
+    interactionId.current = undefined; // 新しい相談は会話をリセット
+    setTurn(null);
+    void send({consultation});
+  }
+
+  // AI の返答が来るたび（または見た目を切り替えるたび）に processor を作り直して描画する
+  const processor = useMemo(() => {
+    if (!turn) return null;
+    const catalog = turn.kit === 'akiya' ? akiyaCatalog : LOOKS[catalogName];
+    const p = createProcessor(catalog, turn.kit === 'akiya' ? 'akiya' : catalogName, action => void send({action}));
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    p.processMessages(structuredClone(turn.messages) as any);
+    return p;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [turn, catalogName]);
+
+  const step = !turn && !loading ? 0 : turn?.afterSubmit ? 2 : 1;
+
+  return (
+    <>
+      <section className="svc-hero">
+        <div className="svc-container svc-hero-grid">
+          <div className="svc-hero-copy">
+            <p className="svc-eyebrow">空き家の無料相談</p>
+            <h1>
+              空き家のこと、
+              <br />
+              まずは状況を書くだけ。
+            </h1>
+            <p className="svc-lead">
+              売る・貸す・管理する。まだ何も決まっていなくても大丈夫です。書いていただいた内容から、担当者が確認したいことだけをその場でお聞きします。
+            </p>
+            <ul className="svc-points">
+              <li>相談は無料</li>
+              <li>相続・登記のご相談も</li>
+              <li>遠方にお住まいでも</li>
+            </ul>
+          </div>
+
+          <div className="svc-ask" id="consult">
+            <label className="svc-ask-label" htmlFor="consultation">
+              いまの状況を教えてください
+            </label>
+            <textarea
+              id="consultation"
+              rows={6}
+              value={consultation}
+              placeholder="例: 親から相続した実家が空き家になっています。雨漏りもしていて、できれば売りたいと思っています。"
+              onChange={e => setConsultation(e.target.value)}
+            />
+            <div className="svc-examples">
+              <span>書き出しの例:</span>
+              {EXAMPLES.map(ex => (
+                <button key={ex.label} type="button" onClick={() => setConsultation(ex.text)}>
+                  {ex.label}
+                </button>
+              ))}
+            </div>
+            <button className="svc-primary" onClick={start} disabled={loading || !consultation.trim()}>
+              {loading && !turn ? '質問を準備しています…' : 'この内容で相談をはじめる'}
+            </button>
+            <p className="svc-fineprint">お名前や詳しい住所は、まだ書かなくて大丈夫です。</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="svc-flow" ref={resultRef}>
+        <div className="svc-container">
+          <ol className="svc-steps">
+            {STEPS.map((s, i) => (
+              <li key={s} className={i === step ? 'current' : i < step ? 'done' : ''}>
+                <span className="svc-step-no">{i < step ? '✓' : i + 1}</span>
+                {s}
+              </li>
+            ))}
+          </ol>
+
+          {error && <p className="svc-error">うまく受け付けられませんでした。時間をおいてもう一度お試しください。（{error}）</p>}
+
+          {loading && (
+            <div className="svc-loading" aria-live="polite">
+              <div className="svc-spinner" />
+              <p>{turn ? '送信内容を確認しています…' : 'ご相談の内容を読んで、お聞きしたいことをまとめています…'}</p>
+              <div className="svc-skeleton" />
+              <div className="svc-skeleton short" />
+              <div className="svc-skeleton" />
+            </div>
+          )}
+
+          {turn && !loading && (
+            <div className="svc-answer">
+              {turn.text && (
+                <div className="svc-message">
+                  <span className="svc-avatar" aria-hidden>
+                    担
+                  </span>
+                  <p>{turn.text}</p>
+                </div>
+              )}
+              <div className="svc-form">
+                {processor && <SurfaceHost key={`${turn.kit}-${catalogName}-${turn.raw.length}`} processor={processor} />}
+              </div>
+            </div>
+          )}
+
+          {!turn && !loading && !error && (
+            <p className="svc-placeholder">上の欄に状況を書いて「相談をはじめる」を押すと、ここにあなた向けの質問が表示されます。</p>
+          )}
+        </div>
+      </section>
+
+      <aside className="devpanel">
+        <details>
+          <summary>開発者向け</summary>
+          <div className="devpanel-body">
+            <fieldset>
+              <legend>AI</legend>
+              {(Object.keys(ENGINES) as Engine[]).map(k => (
+                <label key={k}>
+                  <input type="radio" name="engine" checked={engine === k} onChange={() => setEngine(k)} />
+                  {ENGINES[k]}
+                </label>
+              ))}
+            </fieldset>
+            {engine === 'gemini' && (
+              <fieldset>
+                <legend>部品セット</legend>
+                {(Object.keys(KITS) as Kit[]).map(k => (
+                  <label key={k}>
+                    <input type="radio" name="kit" checked={kit === k} onChange={() => setKit(k)} />
+                    {KITS[k]}
+                  </label>
+                ))}
+              </fieldset>
+            )}
+            {engine === 'gemini' && kit === 'basic' && (
+              <fieldset>
+                <legend>見た目</legend>
+                {Object.keys(LOOKS).map(name => (
+                  <label key={name}>
+                    <input type="radio" name="catalog" checked={catalogName === name} onChange={() => setCatalogName(name)} />
+                    {name}
+                  </label>
+                ))}
+              </fieldset>
+            )}
+            {turn && (
+              <>
+                <p className="devpanel-meta">
+                  直近: {ENGINES[turn.engine]}・{KITS[turn.kit]}・{(turn.elapsedMs / 1000).toFixed(2)} 秒
+                </p>
+                <details>
+                  <summary>{turn.engine === 'jev' ? 'Jev の答えと組み立てた Express' : 'AI が書いたもの（A2UI Express）'}</summary>
+                  <pre>{turn.raw}</pre>
+                </details>
+                <details>
+                  <summary>A2UI 1.0 メッセージ（JSON）</summary>
+                  <pre>{JSON.stringify(turn.messages, null, 2)}</pre>
+                </details>
+              </>
+            )}
+            <a href="#dev">段階1〜2・評価結果を見る →</a>
+          </div>
+        </details>
+      </aside>
+    </>
+  );
+}

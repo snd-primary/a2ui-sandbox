@@ -1,27 +1,55 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {Stage2Compare} from './stages/Stage2Compare';
-import {Stage3Agent} from './stages/Stage3Agent';
 import {EvalViewer} from './stages/EvalViewer';
+import {ServicePage} from './service/ServicePage';
+import {SiteFooter, SiteHeader, SiteInfo} from './service/Site';
+
+// 画面は2つ。URL の # で切り替える。
+//   （なし）… 相談者が見るサービス画面（AI がフォームを組み立てる）
+//   #dev    … 開発用: 段階1〜2 の手書き JSON の見比べと、評価結果のビューア
+function useHash() {
+  const [hash, setHash] = useState(location.hash);
+  useEffect(() => {
+    const on = () => setHash(location.hash);
+    addEventListener('hashchange', on);
+    return () => removeEventListener('hashchange', on);
+  }, []);
+  return hash;
+}
 
 export default function App() {
-  const [stage, setStage] = useState<2 | 3 | 'eval'>(3);
+  const hash = useHash();
+  if (hash === '#dev') return <DevPage />;
+  return (
+    <div className="svc">
+      <SiteHeader />
+      <main>
+        <ServicePage />
+        <SiteInfo />
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}
+
+function DevPage() {
+  const [tab, setTab] = useState<'stage2' | 'eval'>('stage2');
   return (
     <main className="page">
-      <h1>空き家の相談受付（A2UI 素振り）</h1>
+      <p>
+        <a href="#">← サービス画面に戻る</a>
+      </p>
+      <h1>開発用（A2UI 素振り）</h1>
       <nav className="tabs">
-        <button className={stage === 2 ? 'active' : ''} onClick={() => setStage(2)}>
+        <button className={tab === 'stage2' ? 'active' : ''} onClick={() => setTab('stage2')}>
           段階1〜2: 手書きJSONを見比べる
         </button>
-        <button className={stage === 3 ? 'active' : ''} onClick={() => setStage(3)}>
-          段階3: AIにつなぐ
-        </button>
-        <button className={stage === 'eval' ? 'active' : ''} onClick={() => setStage('eval')}>
+        <button className={tab === 'eval' ? 'active' : ''} onClick={() => setTab('eval')}>
           評価結果を見る
         </button>
       </nav>
-      {stage === 2 && <Stage2Compare />}
-      {stage === 3 && <Stage3Agent />}
-      {stage === 'eval' && <EvalViewer />}
+      {tab === 'stage2' && <Stage2Compare />}
+      {tab === 'eval' && <EvalViewer />}
     </main>
   );
 }
