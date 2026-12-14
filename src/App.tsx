@@ -2,7 +2,7 @@ import {useEffect, useState} from 'react';
 import {Stage2Compare} from './stages/Stage2Compare';
 import {EvalViewer} from './stages/EvalViewer';
 import {ServicePage} from './service/ServicePage';
-import {SiteFooter, SiteHeader, SiteInfo} from './service/Site';
+import {DemoBanner, SiteFooter, SiteHeader, SiteInfo} from './service/Site';
 
 // 画面は2つ。URL の # で切り替える。
 //   （なし）… 相談者が見るサービス画面（AI がフォームを組み立てる）
@@ -22,6 +22,7 @@ export default function App() {
   if (hash === '#dev') return <DevPage />;
   return (
     <div className="svc">
+      <DemoBanner />
       <SiteHeader />
       <main>
         <ServicePage />

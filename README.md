@@ -51,7 +51,7 @@ CATALOG=basic pnpm eval  # 汎用部品だけで生成させる（省略時は�
 - `src/catalogs/akiya` … 空き家相談の専用部品の React 実装
 - `catalog/akiya/catalog.json` … 専用カタログの仕様（AI に渡す JSON Schema）。サーバーが読む
 - `src/stages/Stage2Compare.tsx` … 同じ JSON を3つのカタログで並べて描画
-- `src/service/ServicePage.tsx` … サービス画面（架空の「あきや相談室」）。相談文をサーバーに送り、返ってきた A2UI を描画。送信ボタンで次の画面へ。AI・部品セットの切り替えと生の出力は右下の「開発者向け」パネル
+- `src/service/ServicePage.tsx` … サービス画面（A2UI と Jev の素振りのための架空のサービス「あきや相談室」。実在しない。画面の最上部とフッターにもその旨を表示）。相談文をサーバーに送り、返ってきた A2UI を描画。送信ボタンで次の画面へ。AI・部品セットの切り替えと生の出力は右下の「開発者向け」パネル
 - `src/service/Site.tsx` / `service.css` … ヘッダー・紹介・よくある質問・フッターと見た目
 - `#dev`（`http://localhost:5173/#dev`）… 段階1〜2 の見比べと評価結果のビューア
 - `server/agent.ts` … Gemini を呼び、`@a2ui/agent` で出力を検証して A2UI 1.0 の JSON に変換する本体

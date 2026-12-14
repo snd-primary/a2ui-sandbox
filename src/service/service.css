@@ -25,6 +25,26 @@
   max-width: 760px;
 }
 
+/* 架空のページであることの注記（最上部） */
+.svc-demo-banner {
+  background: #fff4d6;
+  border-bottom: 1px solid #f0d58a;
+  color: #6b4e00;
+  font-size: 13px;
+  line-height: 1.6;
+  padding: 8px 24px;
+  text-align: center;
+}
+.svc-demo-banner strong {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: #e39a2d;
+  color: #fff;
+  font-size: 12px;
+}
+
 /* ヘッダー */
 .svc-header {
   position: sticky;

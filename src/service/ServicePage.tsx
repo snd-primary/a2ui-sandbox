@@ -157,7 +157,7 @@ export function ServicePage() {
             <button className="svc-primary" onClick={start} disabled={loading || !consultation.trim()}>
               {loading && !turn ? '質問を準備しています…' : 'この内容で相談をはじめる'}
             </button>
-            <p className="svc-fineprint">お名前や詳しい住所は、まだ書かなくて大丈夫です。</p>
+            <p className="svc-fineprint">これは技術検証用の架空のページです。実在の人物や住所などの個人情報は書かないでください。</p>
           </div>
         </div>
       </section>

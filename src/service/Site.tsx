@@ -14,6 +14,16 @@ function Logo() {
   );
 }
 
+// 架空のページであることを、いちばん上に常に出しておく
+export function DemoBanner() {
+  return (
+    <div className="svc-demo-banner" role="note">
+      <strong>デモ</strong>
+      このページは A2UI と Jev の素振り（技術検証）のために作った架空のサービスです。実在の会社・窓口ではありません。相談文は検証用の AI（Gemini / Jev）に送られるので、個人情報は入力しないでください。
+    </div>
+  );
+}
+
 export function SiteHeader() {
   return (
     <header className="svc-header">
@@ -94,7 +104,9 @@ export function SiteFooter() {
     <footer className="svc-footer">
       <div className="svc-container svc-footer-inner">
         <Logo />
-        <p>このサイトは A2UI の検証用デモです。実在のサービスではありません。</p>
+        <p>
+          「あきや相談室」は A2UI と Jev の素振りのために作った架空のサービスです。実在の会社・窓口ではなく、ご相談を受け付けることもありません。
+        </p>
       </div>
     </footer>
   );
