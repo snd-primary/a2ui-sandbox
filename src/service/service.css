@@ -454,62 +454,60 @@
   margin: 0;
 }
 
-/* 開発者向けパネル（右下） */
-.devpanel {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  z-index: 20;
-  max-width: min(520px, calc(100vw - 32px));
-  font-size: 13px;
-}
-.devpanel > details {
-  background: #1f2622;
-  color: #e6ece8;
-  border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-}
-.devpanel > details > summary {
-  cursor: pointer;
-  padding: 8px 14px;
-  font-weight: 600;
-}
-.devpanel-body {
-  padding: 0 14px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-height: 70vh;
-  overflow: auto;
-}
-.devpanel fieldset {
-  border: 1px solid #3a463f;
-  border-radius: 8px;
+/* 検証用の設定・出力（相談欄の上、生成フォームの上） */
+.devbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  padding: 4px 10px 8px;
-  margin: 0;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 8px 12px;
+  border: 1px dashed #8a6d1f;
+  border-radius: 10px;
+  background: #fff8e1;
+  color: #4a3b10;
+  font-size: 13px;
 }
-.devpanel legend {
-  color: #9fb0a6;
+.devbar-tag {
+  padding: 0 8px;
+  border-radius: 4px;
+  background: #4a3b10;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+.devbar-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.devbar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+}
+.devbar-link {
+  margin-left: auto;
   font-size: 12px;
 }
-.devpanel-meta {
-  margin: 0;
-  color: #9fb0a6;
+.devbar-result {
+  margin-bottom: 16px;
 }
-.devpanel pre {
-  background: #111613;
+.devbar details {
+  flex-basis: 100%;
+}
+.devbar summary {
+  cursor: pointer;
+}
+.devbar pre {
+  background: #1f2622;
   color: #e6ece8;
   padding: 8px;
   border-radius: 6px;
-  max-height: 260px;
+  max-height: 320px;
   overflow: auto;
   font-size: 11px;
-}
-.devpanel a {
-  color: #9ed3b5;
 }
 
 @media (max-width: 820px) {

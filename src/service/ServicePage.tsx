@@ -10,7 +10,7 @@ import './service.css';
 
 // 「本物のサービス」っぽく見せた相談ページ（旧・段階3）。
 // 相談文 → サーバー（Gemini か Jev）→ A2UI メッセージ → 描画。送信するとアクションをまたサーバーへ送る。
-// 開発用の切り替え（AI・部品セット・見た目）と生の出力は、右下の「開発者向け」パネルにまとめてある。
+// 検証用の切り替え（AI・部品セット・見た目）は相談欄の上、生成時間と生の出力は生成フォームの上に出している。
 
 type Engine = 'gemini' | 'jev';
 const ENGINES: Record<Engine, string> = {gemini: 'Gemini', jev: 'Jev'};
@@ -148,6 +148,43 @@ export function ServicePage() {
           </div>
 
           <div className="svc-ask" id="consult">
+            <div className="devbar" role="group" aria-label="検証用の設定">
+              <span className="devbar-tag">検証用</span>
+              <span className="devbar-group">
+                AI:
+                {(Object.keys(ENGINES) as Engine[]).map(k => (
+                  <label key={k}>
+                    <input type="radio" name="engine" checked={engine === k} onChange={() => setEngine(k)} />
+                    {ENGINES[k]}
+                  </label>
+                ))}
+              </span>
+              {engine === 'gemini' && (
+                <span className="devbar-group">
+                  部品セット:
+                  {(Object.keys(KITS) as Kit[]).map(k => (
+                    <label key={k}>
+                      <input type="radio" name="kit" checked={kit === k} onChange={() => setKit(k)} />
+                      {KITS[k]}
+                    </label>
+                  ))}
+                </span>
+              )}
+              {engine === 'gemini' && kit === 'basic' && (
+                <span className="devbar-group">
+                  見た目:
+                  {Object.keys(LOOKS).map(name => (
+                    <label key={name}>
+                      <input type="radio" name="catalog" checked={catalogName === name} onChange={() => setCatalogName(name)} />
+                      {name}
+                    </label>
+                  ))}
+                </span>
+              )}
+              <a className="devbar-link" href="#dev">
+                段階1〜2・評価結果 →
+              </a>
+            </div>
             <label className="svc-ask-label" htmlFor="consultation">
               いまの状況を教えてください
             </label>
@@ -199,6 +236,20 @@ export function ServicePage() {
 
           {turn && !loading && (
             <div className="svc-answer">
+              <div className="devbar devbar-result">
+                <span className="devbar-tag">検証用</span>
+                <span>
+                  {ENGINES[turn.engine]}・{KITS[turn.kit]}で生成・<strong>{(turn.elapsedMs / 1000).toFixed(2)} 秒</strong>
+                </span>
+                <details>
+                  <summary>{turn.engine === 'jev' ? 'Jev の答えと組み立てた Express' : 'AI が書いたもの（A2UI Express）'}</summary>
+                  <pre>{turn.raw}</pre>
+                </details>
+                <details>
+                  <summary>A2UI 1.0 メッセージ（JSON）</summary>
+                  <pre>{JSON.stringify(turn.messages, null, 2)}</pre>
+                </details>
+              </div>
               {turn.text && (
                 <div className="svc-message">
                   <span className="svc-avatar" aria-hidden>
@@ -219,60 +270,6 @@ export function ServicePage() {
         </div>
       </section>
 
-      <aside className="devpanel">
-        <details>
-          <summary>開発者向け</summary>
-          <div className="devpanel-body">
-            <fieldset>
-              <legend>AI</legend>
-              {(Object.keys(ENGINES) as Engine[]).map(k => (
-                <label key={k}>
-                  <input type="radio" name="engine" checked={engine === k} onChange={() => setEngine(k)} />
-                  {ENGINES[k]}
-                </label>
-              ))}
-            </fieldset>
-            {engine === 'gemini' && (
-              <fieldset>
-                <legend>部品セット</legend>
-                {(Object.keys(KITS) as Kit[]).map(k => (
-                  <label key={k}>
-                    <input type="radio" name="kit" checked={kit === k} onChange={() => setKit(k)} />
-                    {KITS[k]}
-                  </label>
-                ))}
-              </fieldset>
-            )}
-            {engine === 'gemini' && kit === 'basic' && (
-              <fieldset>
-                <legend>見た目</legend>
-                {Object.keys(LOOKS).map(name => (
-                  <label key={name}>
-                    <input type="radio" name="catalog" checked={catalogName === name} onChange={() => setCatalogName(name)} />
-                    {name}
-                  </label>
-                ))}
-              </fieldset>
-            )}
-            {turn && (
-              <>
-                <p className="devpanel-meta">
-                  直近: {ENGINES[turn.engine]}・{KITS[turn.kit]}・{(turn.elapsedMs / 1000).toFixed(2)} 秒
-                </p>
-                <details>
-                  <summary>{turn.engine === 'jev' ? 'Jev の答えと組み立てた Express' : 'AI が書いたもの（A2UI Express）'}</summary>
-                  <pre>{turn.raw}</pre>
-                </details>
-                <details>
-                  <summary>A2UI 1.0 メッセージ（JSON）</summary>
-                  <pre>{JSON.stringify(turn.messages, null, 2)}</pre>
-                </details>
-              </>
-            )}
-            <a href="#dev">段階1〜2・評価結果を見る →</a>
-          </div>
-        </details>
-      </aside>
     </>
   );
 }
