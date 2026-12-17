@@ -51,7 +51,7 @@ CATALOG=basic pnpm eval  # 汎用部品だけで生成させる（省略時は�
 - `src/catalogs/akiya` … 空き家相談の専用部品の React 実装
 - `catalog/akiya/catalog.json` … 専用カタログの仕様（AI に渡す JSON Schema）。サーバーが読む
 - `src/stages/Stage2Compare.tsx` … 同じ JSON を3つのカタログで並べて描画
-- `src/service/ServicePage.tsx` … サービス画面（A2UI と Jev の素振りのための架空のサービス「あきや相談室」。実在しない。画面の最上部とフッターにもその旨を表示）。相談文をサーバーに送り、返ってきた A2UI を描画。送信ボタンで次の画面へ。AI・部品セットの切り替えと生の出力は右下の「開発者向け」パネル
+- `src/service/ServicePage.tsx` … サービス画面（A2UI と Jev の素振りのための架空のサービス「あきや相談室」。実在しない。画面の最上部とフッターにもその旨を表示）。相談文をサーバーに送り、返ってきた A2UI を描画。送信ボタンで次の画面へ。AI・部品セットの切り替えは相談欄の上、生の出力と生成秒数は生成フォームの上の「検証用」帯
 - `src/service/Site.tsx` / `service.css` … ヘッダー・紹介・よくある質問・フッターと見た目
 - `#dev`（`http://localhost:5173/#dev`）… 段階1〜2 の見比べと評価結果のビューア
 - `server/agent.ts` … Gemini を呼び、`@a2ui/agent` で出力を検証して A2UI 1.0 の JSON に変換する本体
@@ -69,7 +69,7 @@ Gemini 版はそのままに、[Jev](https://typesafe.ai) で組み立てる道�
 使い方:
 
 1. `server/.env` に `TYPESAFE_API_KEY=...` を書く（console.typesafe.ai で発行。有料）
-2. 画面: 右下の「開発者向け」で「AI: Jev」を選んで相談する。生成にかかった秒数もそこに表示される
+2. 画面: 相談欄の上の「検証用」帯で「AI: Jev」を選んで相談する。生成にかかった秒数は生成フォームの上に表示される
 3. 評価: `ENGINE=jev pnpm eval`。summary.md に応答時間の平均・中央値が出る
 
 キーなしで配線だけ試すときは `pnpm server:mock`（Jev も固定の答えを返す）。
