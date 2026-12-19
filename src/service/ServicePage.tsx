@@ -169,52 +169,62 @@ export function ServicePage() {
           </div>
 
           <div className="svc-ask" id="consult">
-            <div className="devbar devbar-with-timer" role="group" aria-label="検証用の設定">
-              {timer}
-              <span className="devbar-tag">検証用</span>
-              <span className="devbar-group">
-                AI:
-                {(Object.keys(ENGINES) as Engine[]).map(k => (
-                  <label key={k}>
-                    <input type="radio" name="engine" checked={engine === k} onChange={() => setEngine(k)} />
-                    {ENGINES[k]}
-                  </label>
-                ))}
-              </span>
-              <span className="devbar-group">
-                部品セット:
-                {(Object.keys(KITS) as Kit[]).map(k => {
-                  // Jev はテンプレートを専用部品で書いているので、汎用部品のみは選べない
-                  const locked = engine === 'jev' && k === 'basic';
-                  return (
-                    <label key={k} className={locked ? 'disabled' : ''} title={locked ? 'Jev 版は専用部品ありのみ' : undefined}>
-                      <input
-                        type="radio"
-                        name="kit"
-                        checked={engine === 'jev' ? k === 'akiya' : kit === k}
-                        disabled={locked}
-                        onChange={() => setKit(k)}
-                      />
-                      {KITS[k]}
-                    </label>
-                  );
-                })}
-                {engine === 'jev' && <span className="devbar-note">（Jev は専用部品ありのみ）</span>}
-              </span>
-              {engine === 'gemini' && kit === 'basic' && (
-                <span className="devbar-group">
-                  見た目:
-                  {Object.keys(LOOKS).map(name => (
-                    <label key={name}>
-                      <input type="radio" name="catalog" checked={catalogName === name} onChange={() => setCatalogName(name)} />
-                      {name}
-                    </label>
-                  ))}
-                </span>
-              )}
-              <a className="devbar-link" href="#dev">
-                段階1〜2・評価結果 →
-              </a>
+            <div className="devbar" role="group" aria-label="検証用の設定">
+              <div className="devbar-head">
+                <span className="devbar-tag">検証用</span>
+                <a className="devbar-link" href="#dev">
+                  段階1〜2・評価結果 →
+                </a>
+                {timer}
+              </div>
+              <div className="devbar-rows">
+                <div className="devbar-row">
+                  <span className="devbar-key">AI</span>
+                  <span className="devbar-group">
+                    {(Object.keys(ENGINES) as Engine[]).map(k => (
+                      <label key={k}>
+                        <input type="radio" name="engine" checked={engine === k} onChange={() => setEngine(k)} />
+                        {ENGINES[k]}
+                      </label>
+                    ))}
+                  </span>
+                </div>
+                <div className="devbar-row">
+                  <span className="devbar-key">部品セット</span>
+                  <span className="devbar-group">
+                    {(Object.keys(KITS) as Kit[]).map(k => {
+                      // Jev はテンプレートを専用部品で書いているので、汎用部品のみは選べない
+                      const locked = engine === 'jev' && k === 'basic';
+                      return (
+                        <label key={k} className={locked ? 'disabled' : ''} title={locked ? 'Jev 版は専用部品ありのみ' : undefined}>
+                          <input
+                            type="radio"
+                            name="kit"
+                            checked={engine === 'jev' ? k === 'akiya' : kit === k}
+                            disabled={locked}
+                            onChange={() => setKit(k)}
+                          />
+                          {KITS[k]}
+                        </label>
+                      );
+                    })}
+                    {engine === 'jev' && <span className="devbar-note">Jev は専用部品ありのみ</span>}
+                  </span>
+                </div>
+                {engine === 'gemini' && kit === 'basic' && (
+                  <div className="devbar-row">
+                    <span className="devbar-key">見た目</span>
+                    <span className="devbar-group">
+                      {Object.keys(LOOKS).map(name => (
+                        <label key={name}>
+                          <input type="radio" name="catalog" checked={catalogName === name} onChange={() => setCatalogName(name)} />
+                          {name}
+                        </label>
+                      ))}
+                    </span>
+                  </div>
+                )}
+              </div>
               <ul className="devbar-help">
                 <li>{ENGINE_HELP[engine]}</li>
                 <li>{KIT_HELP[engine === 'jev' ? 'akiya' : kit]}</li>
@@ -260,16 +270,18 @@ export function ServicePage() {
           {error && <p className="svc-error">うまく受け付けられませんでした。時間をおいてもう一度お試しください。（{error}）</p>}
 
           {(loading || turn) && (
-            <div className="devbar devbar-result devbar-with-timer">
-              {timer}
-              <span className="devbar-tag">検証用</span>
-              {loading || !turn ? (
-                <span>{ENGINES[settings.current.engine]} で生成中…</span>
-              ) : (
-                <>
-                  <span>
-                    {ENGINES[turn.engine]}・{KITS[turn.kit]}で生成（サーバー内の処理 {(turn.elapsedMs / 1000).toFixed(2)} 秒）
-                  </span>
+            <div className="devbar devbar-result">
+              <div className="devbar-head">
+                <span className="devbar-tag">検証用</span>
+                <span className="devbar-status">
+                  {loading || !turn
+                    ? `${ENGINES[settings.current.engine]} で生成中…`
+                    : `${ENGINES[turn.engine]}・${KITS[turn.kit]}で生成（サーバー内の処理 ${(turn.elapsedMs / 1000).toFixed(2)} 秒）`}
+                </span>
+                {timer}
+              </div>
+              {!loading && turn && (
+                <div className="devbar-outputs">
                   <details>
                     <summary>{turn.engine === 'jev' ? 'Jev の答えと組み立てた Express' : 'AI が書いたもの（A2UI Express）'}</summary>
                     <pre>{turn.raw}</pre>
@@ -278,7 +290,7 @@ export function ServicePage() {
                     <summary>A2UI 1.0 メッセージ（JSON）</summary>
                     <pre>{JSON.stringify(turn.messages, null, 2)}</pre>
                   </details>
-                </>
+                </div>
               )}
             </div>
           )}

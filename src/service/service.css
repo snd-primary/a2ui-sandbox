@@ -454,37 +454,73 @@
   margin: 0;
 }
 
-/* 検証用の設定・出力（相談欄の上、生成フォームの上） */
+/* 検証用の設定・出力（相談欄の上、生成フォームの上）
+   見出し行（検証用・リンク・タイマー）→ 設定の行 → 説明、の3段 */
 .devbar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 18px 16px;
+  border: 1px solid #000;
+  border-radius: 12px;
+  background: #1a1a1a;
+  color: #ededed;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.devbar-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 14px;
-  padding: 8px 12px;
-  border: 1px solid #000;
-  border-radius: 10px;
-  background: #1a1a1a;
-  color: #f2f2f2;
-  font-size: 13px;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #333;
 }
 .devbar-tag {
-  padding: 0 8px;
+  flex: none;
+  padding: 2px 10px;
   border-radius: 4px;
   background: #f2c14e;
   color: #1a1a1a;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.devbar-status {
+  color: #d0d0d0;
+  font-size: 13px;
+}
+.devbar-link {
+  font-size: 12px;
+  color: #9ed3b5 !important;
+  white-space: nowrap;
+}
+.devbar-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.devbar-row {
+  display: grid;
+  grid-template-columns: 6.5em 1fr;
+  align-items: center;
+  gap: 12px;
+}
+.devbar-key {
+  color: #a8a8a8;
+  font-size: 12px;
+  letter-spacing: 0.04em;
 }
 .devbar-group {
-  display: inline-flex;
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px 18px;
 }
 .devbar label {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 6px;
   cursor: pointer;
 }
 .devbar label.disabled {
@@ -495,37 +531,32 @@
   color: #9a9a9a;
   font-size: 12px;
 }
-.devbar-link {
-  font-size: 12px;
-  color: #9ed3b5 !important;
-}
 .devbar input[type='radio'] {
+  margin: 0;
   accent-color: #f2c14e;
 }
 .devbar-help {
-  flex-basis: 100%;
-  margin: 2px 0 0;
-  padding: 6px 0 0 18px;
-  border-top: 1px solid #333;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 14px 12px 28px;
+  border-radius: 8px;
+  background: #242424;
   color: #c8c8c8;
-  font-size: 12px;
-  line-height: 1.6;
+  font-size: 12.5px;
+  line-height: 1.75;
 }
-.devbar-with-timer {
-  position: relative;
-  padding-right: 150px;
-  min-height: 46px;
-}
+/* タイマー: 見出し行の右端 */
 .devbar-timer {
-  position: absolute;
-  top: 6px;
-  right: 10px;
+  margin-left: auto;
+  white-space: nowrap;
   text-align: right;
   font-variant-numeric: tabular-nums;
-  line-height: 1.3;
+  line-height: 1.25;
 }
 .devbar-timer-main {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
   color: #f2f2f2;
 }
@@ -534,31 +565,45 @@
 }
 .devbar-timer-sub {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   justify-content: flex-end;
-  font-size: 11px;
+  margin-top: 2px;
+  font-size: 11.5px;
   color: #9a9a9a;
 }
 .devbar-result {
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 }
-.devbar details {
-  flex-basis: 100%;
+.devbar-outputs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
 }
 .devbar summary {
   cursor: pointer;
+  color: #d0d0d0;
 }
 .devbar pre {
+  margin: 8px 0 0;
   background: #000;
   color: #e6e6e6;
-  padding: 8px;
+  padding: 10px 12px;
   border-radius: 6px;
   max-height: 320px;
   overflow: auto;
-  font-size: 11px;
+  font-size: 11.5px;
+  line-height: 1.5;
 }
 
 @media (max-width: 820px) {
+  .devbar {
+    padding: 12px 14px 14px;
+  }
+  .devbar-row {
+    grid-template-columns: 5.5em 1fr;
+    gap: 8px;
+  }
   .svc-hero-grid,
   .svc-features {
     grid-template-columns: 1fr;
