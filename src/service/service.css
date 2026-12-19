@@ -250,7 +250,7 @@
 /* 生成されたフォームの帯。ページの他の部分と区別するため、薄い灰色の帯の上に置く */
 .svc-flow {
   padding: 56px 0 96px;
-  background: #efeeeb;
+  background: #f3f2ef;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   scroll-margin-top: 72px;
@@ -260,7 +260,7 @@
 .svc-placeholder,
 .svc-error,
 .svc-flow .devbar-result {
-  max-width: 760px;
+  max-width: 880px;
   margin-left: auto;
   margin-right: auto;
 }
@@ -319,34 +319,6 @@
 /* フォームの見出し帯（A2UI の外側、アプリ側で付ける） */
 .svc-form-head {
   display: none;
-}
-.svc-form[data-theme='quiet'] .svc-form-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 56px;
-  background: var(--accent);
-  color: #fff;
-}
-.svc-form-kind {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-}
-.svc-form-kind::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  background: #fff;
-}
-.svc-form-note {
-  font-size: 13px;
-  opacity: 0.8;
 }
 
 /* 読み込み中 */
@@ -794,11 +766,5 @@
   }
   .svc-flow {
     padding: 32px 0 64px;
-  }
-  .svc-form[data-theme='quiet'] .svc-form-head {
-    padding: 12px 28px;
-  }
-  .svc-form-note {
-    display: none;
   }
 }
