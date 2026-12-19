@@ -168,17 +168,26 @@ export function ServicePage() {
                   </label>
                 ))}
               </span>
-              {engine === 'gemini' && (
-                <span className="devbar-group">
-                  部品セット:
-                  {(Object.keys(KITS) as Kit[]).map(k => (
-                    <label key={k}>
-                      <input type="radio" name="kit" checked={kit === k} onChange={() => setKit(k)} />
+              <span className="devbar-group">
+                部品セット:
+                {(Object.keys(KITS) as Kit[]).map(k => {
+                  // Jev はテンプレートを専用部品で書いているので、汎用部品のみは選べない
+                  const locked = engine === 'jev' && k === 'basic';
+                  return (
+                    <label key={k} className={locked ? 'disabled' : ''} title={locked ? 'Jev 版は専用部品ありのみ' : undefined}>
+                      <input
+                        type="radio"
+                        name="kit"
+                        checked={engine === 'jev' ? k === 'akiya' : kit === k}
+                        disabled={locked}
+                        onChange={() => setKit(k)}
+                      />
                       {KITS[k]}
                     </label>
-                  ))}
-                </span>
-              )}
+                  );
+                })}
+                {engine === 'jev' && <span className="devbar-note">（Jev は専用部品ありのみ）</span>}
+              </span>
               {engine === 'gemini' && kit === 'basic' && (
                 <span className="devbar-group">
                   見た目:

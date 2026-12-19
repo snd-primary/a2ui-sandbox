@@ -487,6 +487,14 @@
   gap: 3px;
   cursor: pointer;
 }
+.devbar label.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.devbar-note {
+  color: #9a9a9a;
+  font-size: 12px;
+}
 .devbar-link {
   margin-left: auto;
   font-size: 12px;
