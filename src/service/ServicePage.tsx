@@ -17,6 +17,15 @@ const ENGINES: Record<Engine, string> = {gemini: 'Gemini', jev: 'Jev'};
 // 部品セット: akiya … 空き家相談の専用部品あり ／ basic … 汎用部品のみ（段階1〜2と同じ標準カタログ）
 type Kit = 'akiya' | 'basic';
 const KITS: Record<Kit, string> = {akiya: '専用部品あり', basic: '汎用部品のみ'};
+// 検証用の帯に出す説明（いま選んでいるものの意味）
+const ENGINE_HELP: Record<Engine, string> = {
+  gemini: 'Gemini … 相談文を読んで、フォーム（A2UI の JSON）そのものを AI が書きます。',
+  jev: 'Jev … 「相続した物件か」「売る/貸す/管理のどれか」など決まった質問に AI が型つきで答えるだけで、フォームはアプリのテンプレートが組み立てます（専用部品あり固定）。',
+};
+const KIT_HELP: Record<Kit, string> = {
+  akiya: '専用部品あり … 標準部品に、空き家相談のための部品（所在地・相続人・建物の状態カード・方針の比較・お知らせ）を足したカタログ。AI は情報の種類を見て、ドメインに合った部品を選びます。',
+  basic: '汎用部品のみ … A2UI 標準のカタログ。文字入力・選択肢・日付・ボタンなど、どんなフォームにも使える基本の UI 部品だけで AI が組み立てます。見た目（標準/きっちり/やわらか）を切り替えられるのはこちらだけ。',
+};
 // 汎用部品のみのときは、段階2の見た目違いカタログでも描画できる
 const LOOKS: Record<string, Catalog<ReactCatalogComponent>> = {
   標準: basicCatalog,
@@ -184,6 +193,10 @@ export function ServicePage() {
               <a className="devbar-link" href="#dev">
                 段階1〜2・評価結果 →
               </a>
+              <ul className="devbar-help">
+                <li>{ENGINE_HELP[engine]}</li>
+                <li>{KIT_HELP[engine === 'jev' ? 'akiya' : kit]}</li>
+              </ul>
             </div>
             <label className="svc-ask-label" htmlFor="consultation">
               いまの状況を教えてください
