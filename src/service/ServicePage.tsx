@@ -7,6 +7,7 @@ import {kicchiriCatalog} from '../catalogs/kicchiri';
 import {yawarakaCatalog} from '../catalogs/yawaraka';
 import {akiyaCatalog} from '../catalogs/akiya';
 import './service.css';
+import './form-themes.css';
 
 // 「本物のサービス」っぽく見せた相談ページ（旧・段階3）。
 // 相談文 → サーバー（Gemini か Jev）→ A2UI メッセージ → 描画。送信するとアクションをまたサーバーへ送る。
@@ -17,6 +18,9 @@ const ENGINES: Record<Engine, string> = {gemini: 'Gemini', jev: 'Jev'};
 // 部品セット: akiya … 空き家相談の専用部品あり ／ basic … 汎用部品のみ（段階1〜2と同じ標準カタログ）
 type Kit = 'akiya' | 'basic';
 const KITS: Record<Kit, string> = {akiya: '専用部品あり', basic: '汎用部品のみ'};
+// 生成フォームの見た目の案（form-themes.css）。JSON は同じで CSS だけ違う
+type FormTheme = 'current' | 'paper' | 'quiet' | 'public';
+const FORM_THEMES: Record<FormTheme, string> = {current: '今の', paper: 'A 書類', quiet: 'B 静か', public: 'C 公共'};
 // 検証用の帯に出す説明（いま選んでいるものの意味）
 const ENGINE_HELP: Record<Engine, string> = {
   gemini: 'Gemini … 相談文を読んで、フォーム（A2UI の JSON）そのものを AI が書きます。',
@@ -75,6 +79,7 @@ export function ServicePage() {
   const [engine, setEngine] = useState<Engine>('gemini');
   const [kit, setKit] = useState<Kit>('akiya');
   const [catalogName, setCatalogName] = useState('標準');
+  const [formTheme, setFormTheme] = useState<FormTheme>('current');
   const [turn, setTurn] = useState<Turn | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -224,6 +229,17 @@ export function ServicePage() {
                     </span>
                   </div>
                 )}
+                <div className="devbar-row">
+                  <span className="devbar-key">フォーム案</span>
+                  <span className="devbar-group">
+                    {(Object.keys(FORM_THEMES) as FormTheme[]).map(t => (
+                      <label key={t}>
+                        <input type="radio" name="formTheme" checked={formTheme === t} onChange={() => setFormTheme(t)} />
+                        {FORM_THEMES[t]}
+                      </label>
+                    ))}
+                  </span>
+                </div>
               </div>
               <ul className="devbar-help">
                 <li>{ENGINE_HELP[engine]}</li>
@@ -315,7 +331,7 @@ export function ServicePage() {
                   <p>{turn.text}</p>
                 </div>
               )}
-              <div className="svc-form">
+              <div className="svc-form" data-theme={formTheme === 'current' ? undefined : formTheme}>
                 {processor && <SurfaceHost key={`${turn.kit}-${catalogName}-${turn.raw.length}`} processor={processor} />}
               </div>
             </div>

@@ -1,0 +1,549 @@
+/* 生成フォームの見た目の案（検証用の帯で切り替え）。
+   どれも .svc-form[data-theme=...] の中だけに効く。A2UI の JSON や部品の中身は同じで、CSS だけが違う。
+   対象: 標準部品（a2ui-card / a2ui-choicepicker / a2ui-basic-textfield / a2ui-button）と
+         空き家カタログの部品（.ak-*） */
+
+/* ---------- 共通: 案を選んだときは絵文字アイコンを消し、質問に番号を振る ---------- */
+.svc-form[data-theme] .ak-emoji,
+.svc-form[data-theme] .ak-card-icon,
+.svc-form[data-theme] .ak-check {
+  display: none;
+}
+.svc-form[data-theme] {
+  counter-reset: q;
+}
+/* 専用部品のラッパー要素は display: contents なので、中の fieldset で数える */
+.svc-form[data-theme] :is(fieldset.ak-block, a2ui-choicepicker, a2ui-basic-textfield) {
+  counter-increment: q;
+}
+.svc-form[data-theme] :is(a2ui-choicepicker, a2ui-basic-textfield) {
+  display: block;
+}
+.svc-form[data-theme] .a2ui-chip {
+  font-weight: 400 !important; /* 標準のチップは太字なので戻す */
+}
+.svc-form[data-theme] .a2ui-card {
+  box-shadow: none;
+}
+
+/* =====================================================================
+   A. 書類（paper）
+   役所や不動産会社の申込書のような、紙の書式。明朝の見出し、細い罫線、番号付きの設問。
+   色はほぼ墨一色、選択したものだけ朱色。角丸なし。
+   ===================================================================== */
+.svc-form[data-theme='paper'] {
+  --ink: #1c1c1c;
+  --rule: #cfcac0;
+  --accent: #b0361f;
+  --paper: #fffdf8;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  box-shadow: none;
+  color: var(--ink);
+}
+.svc-form[data-theme='paper'] .a2ui-card {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 40px 48px 44px;
+}
+.svc-form[data-theme='paper'] h2 {
+  margin: 0 0 6px;
+  font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'IPAMincho', 'Noto Serif JP', serif;
+  font-weight: 600;
+  font-size: 26px;
+  letter-spacing: 0.06em;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--ink);
+}
+.svc-form[data-theme='paper'] .a2ui-text p {
+  margin: 10px 0 18px;
+  font-size: 14px;
+  line-height: 1.9;
+  color: #4a4a4a;
+}
+.svc-form[data-theme='paper'] .ak-notice {
+  background: none;
+  border: none;
+  border-left: 3px solid var(--ink);
+  border-radius: 0;
+  padding: 2px 0 2px 14px;
+  margin: 4px 0 12px;
+}
+.svc-form[data-theme='paper'] .ak-urgent {
+  border-left-color: var(--accent);
+}
+.svc-form[data-theme='paper'] .ak-notice strong {
+  font-size: 14px;
+}
+.svc-form[data-theme='paper'] .ak-notice p {
+  font-size: 13px;
+  color: #555;
+  line-height: 1.8;
+}
+.svc-form[data-theme='paper'] :is(fieldset.ak-block, a2ui-choicepicker, a2ui-basic-textfield) {
+  border: none;
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+  background: none;
+  margin: 0;
+  padding: 22px 0 24px;
+}
+.svc-form[data-theme='paper'] :is(legend.ak-label, a2ui-choicepicker > label, a2ui-basic-textfield > label) {
+  display: block;
+  float: left;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 0;
+  font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'IPAMincho', 'Noto Serif JP', serif;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.svc-form[data-theme='paper'] :is(legend.ak-label, a2ui-choicepicker > label, a2ui-basic-textfield > label)::before {
+  content: counter(q, decimal-leading-zero);
+  display: inline-block;
+  width: 2.4em;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  color: var(--accent);
+}
+.svc-form[data-theme='paper'] fieldset.ak-block > :not(legend),
+.svc-form[data-theme='paper'] a2ui-choicepicker > div,
+.svc-form[data-theme='paper'] a2ui-basic-textfield > :not(label) {
+  clear: both;
+  margin-left: 2.4em;
+}
+.svc-form[data-theme='paper'] a2ui-basic-textfield > input.a2ui-textfield {
+  box-sizing: border-box;
+  width: calc(100% - 2.4em);
+}
+.svc-form[data-theme='paper'] .ak-help {
+  color: #666;
+  font-size: 13px;
+}
+.svc-form[data-theme='paper'] :is(.ak-input, input.a2ui-textfield) {
+  border: none;
+  border-bottom: 1px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  padding: 6px 2px;
+  font-size: 15px;
+}
+.svc-form[data-theme='paper'] :is(.ak-input, input.a2ui-textfield):focus {
+  outline: none;
+  border-bottom: 2px solid var(--accent);
+}
+/* 選択肢: 四角いチェック欄つきの行 */
+.svc-form[data-theme='paper'] .a2ui-chips-group,
+.svc-form[data-theme='paper'] .ak-cards,
+.svc-form[data-theme='paper'] .ak-plans {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+}
+.svc-form[data-theme='paper'] :is(.a2ui-chip, .ak-card, .ak-plan) {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  padding: 2px 0 2px 26px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: none;
+}
+.svc-form[data-theme='paper'] :is(.a2ui-chip, .ak-card, .ak-plan)::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--ink);
+  background: #fff;
+}
+.svc-form[data-theme='paper'] :is(.a2ui-chip, .ak-card, .ak-plan)[aria-pressed='true']::before {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px #fff;
+}
+.svc-form[data-theme='paper'] :is(.ak-card-title, .ak-plan-title) {
+  font-size: 15px;
+  font-weight: 400;
+}
+.svc-form[data-theme='paper'] :is(.ak-card-desc, .ak-plan-summary, .ak-pro, .ak-con) {
+  font-size: 12px;
+  color: #777;
+}
+.svc-form[data-theme='paper'] .ak-plans {
+  flex-direction: column;
+  gap: 12px;
+}
+.svc-form[data-theme='paper'] .ak-plan {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0 14px;
+}
+.svc-form[data-theme='paper'] .ak-plan-title {
+  min-width: 9em;
+}
+.svc-form[data-theme='paper'] :is(.ak-icon-btn, .ak-add) {
+  border: none;
+  background: none;
+  color: var(--accent);
+  padding: 4px 0;
+  text-decoration: underline;
+}
+.svc-form[data-theme='paper'] .a2ui-button-primary {
+  margin-top: 18px;
+  border-radius: 0;
+  background: var(--ink);
+  padding: 14px 40px;
+  letter-spacing: 0.1em;
+}
+.svc-form[data-theme='paper'] .a2ui-button-primary p {
+  margin: 0;
+  color: #fff;
+}
+.svc-form[data-theme='paper'] .a2ui-error-message {
+  color: var(--accent);
+  font-size: 12px;
+}
+
+/* =====================================================================
+   B. 静か（quiet）
+   余白を大きくとって、1問ずつ落ち着いて読める画面。枠線や色をほとんど使わず、
+   大きめの文字と灰色の濃淡だけで組む。選んだものは黒で塗る。
+   ===================================================================== */
+.svc-form[data-theme='quiet'] {
+  background: #fff;
+  border: none;
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  color: #111;
+}
+.svc-form[data-theme='quiet'] .a2ui-card {
+  background: transparent;
+  border: none;
+  padding: 48px 56px;
+}
+.svc-form[data-theme='quiet'] h2 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+.svc-form[data-theme='quiet'] .a2ui-text p {
+  margin: 12px 0 28px;
+  color: #6b6b6b;
+  font-size: 16px;
+  line-height: 1.8;
+}
+.svc-form[data-theme='quiet'] .ak-notice {
+  background: #f5f5f4;
+  border: none;
+  border-radius: 14px;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+}
+.svc-form[data-theme='quiet'] .ak-urgent {
+  background: #fbf1ee;
+}
+.svc-form[data-theme='quiet'] .ak-notice strong {
+  font-size: 15px;
+}
+.svc-form[data-theme='quiet'] .ak-notice p {
+  color: #555;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.svc-form[data-theme='quiet'] :is(fieldset.ak-block, a2ui-choicepicker, a2ui-basic-textfield) {
+  border: none;
+  background: none;
+  margin: 0;
+  padding: 36px 0 0;
+}
+.svc-form[data-theme='quiet'] :is(legend.ak-label, a2ui-choicepicker > label, a2ui-basic-textfield > label) {
+  display: block;
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin: 0 0 14px;
+  font-size: 19px;
+  font-weight: 700;
+}
+.svc-form[data-theme='quiet'] :is(legend.ak-label, a2ui-choicepicker > label, a2ui-basic-textfield > label)::before {
+  content: 'Q' counter(q);
+  display: block;
+  margin-bottom: 2px;
+  color: #a3a3a3;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+.svc-form[data-theme='quiet'] fieldset.ak-block > :not(legend),
+.svc-form[data-theme='quiet'] a2ui-choicepicker > div {
+  clear: both;
+}
+.svc-form[data-theme='quiet'] .ak-help {
+  color: #8a8a8a;
+  font-size: 14px;
+}
+.svc-form[data-theme='quiet'] :is(.ak-input, input.a2ui-textfield) {
+  border: none;
+  border-radius: 12px;
+  background: #f4f4f3;
+  padding: 14px 16px;
+  font-size: 16px;
+}
+.svc-form[data-theme='quiet'] :is(.ak-input, input.a2ui-textfield):focus {
+  outline: 2px solid #111;
+  background: #fff;
+}
+.svc-form[data-theme='quiet'] .ak-address {
+  grid-template-columns: 8em 10em 1fr;
+  gap: 8px;
+}
+.svc-form[data-theme='quiet'] .a2ui-chips-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.svc-form[data-theme='quiet'] .a2ui-chip {
+  border: none;
+  border-radius: 999px;
+  background: #f4f4f3;
+  color: #111;
+  padding: 10px 18px;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.svc-form[data-theme='quiet'] .a2ui-chip[aria-pressed='true'],
+.svc-form[data-theme='quiet'] :is(.ak-card, .ak-plan).ak-on {
+  background: #111;
+  color: #fff;
+}
+.svc-form[data-theme='quiet'] .ak-cards {
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+}
+.svc-form[data-theme='quiet'] :is(.ak-card, .ak-plan) {
+  border: none;
+  border-radius: 14px;
+  background: #f4f4f3;
+  padding: 16px 18px;
+  gap: 4px;
+}
+.svc-form[data-theme='quiet'] :is(.ak-card-title, .ak-plan-title) {
+  font-size: 15px;
+}
+.svc-form[data-theme='quiet'] :is(.ak-card-desc, .ak-plan-summary) {
+  color: #8a8a8a;
+  font-size: 13px;
+}
+.svc-form[data-theme='quiet'] .ak-on :is(.ak-card-desc, .ak-plan-summary, .ak-pro, .ak-con) {
+  color: #cfcfcf;
+}
+.svc-form[data-theme='quiet'] :is(.ak-pro, .ak-con) {
+  color: #6b6b6b;
+  font-size: 13px;
+}
+.svc-form[data-theme='quiet'] :is(.ak-icon-btn, .ak-add) {
+  border: none;
+  border-radius: 999px;
+  background: #f4f4f3;
+  padding: 8px 14px;
+}
+.svc-form[data-theme='quiet'] .a2ui-button-primary {
+  margin-top: 40px;
+  width: 100%;
+  border-radius: 14px;
+  background: #111;
+  padding: 18px;
+}
+.svc-form[data-theme='quiet'] .a2ui-button-primary p {
+  margin: 0;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* =====================================================================
+   C. 公共（public）
+   行政のデジタルサービス（GOV.UK やデジタル庁のデザインシステム）の考え方。
+   見た目より「迷わない・読める・押せる」を優先: 太い黒字、四角い大きな選択欄、
+   はっきりしたフォーカス表示（黄色）、ヒントは灰色の小さい字。
+   ===================================================================== */
+.svc-form[data-theme='public'] {
+  background: #fff;
+  border: none;
+  border-radius: 0;
+  border-top: 8px solid #0b0c0c;
+  box-shadow: none;
+  color: #0b0c0c;
+}
+.svc-form[data-theme='public'] .a2ui-card {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 32px 36px 40px;
+}
+.svc-form[data-theme='public'] h2 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.svc-form[data-theme='public'] .a2ui-text p {
+  margin: 10px 0 24px;
+  font-size: 17px;
+  line-height: 1.7;
+}
+.svc-form[data-theme='public'] .ak-notice {
+  background: none;
+  border: none;
+  border-left: 10px solid #b1b4b6;
+  border-radius: 0;
+  padding: 8px 0 8px 16px;
+  margin: 0 0 16px;
+}
+.svc-form[data-theme='public'] .ak-urgent {
+  border-left-color: #d4351c;
+}
+.svc-form[data-theme='public'] .ak-notice strong {
+  font-size: 17px;
+}
+.svc-form[data-theme='public'] .ak-notice p {
+  font-size: 16px;
+  line-height: 1.6;
+}
+.svc-form[data-theme='public'] :is(fieldset.ak-block, a2ui-choicepicker, a2ui-basic-textfield) {
+  border: none;
+  background: none;
+  margin: 0;
+  padding: 28px 0 0;
+}
+.svc-form[data-theme='public'] :is(legend.ak-label, a2ui-choicepicker > label, a2ui-basic-textfield > label) {
+  display: block;
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin: 0 0 10px;
+  font-size: 20px;
+  font-weight: 800;
+}
+.svc-form[data-theme='public'] fieldset.ak-block > :not(legend),
+.svc-form[data-theme='public'] a2ui-choicepicker > div {
+  clear: both;
+}
+.svc-form[data-theme='public'] .ak-help {
+  color: #505a5f;
+  font-size: 16px;
+}
+.svc-form[data-theme='public'] :is(.ak-input, input.a2ui-textfield) {
+  border: 2px solid #0b0c0c;
+  border-radius: 0;
+  background: #fff;
+  padding: 8px 10px;
+  font-size: 17px;
+}
+.svc-form[data-theme='public'] :is(.ak-input, input.a2ui-textfield, .a2ui-chip, .ak-card, .ak-plan, button):focus-visible {
+  outline: 3px solid #ffdd00;
+  outline-offset: 0;
+  box-shadow: inset 0 0 0 2px #0b0c0c;
+}
+.svc-form[data-theme='public'] input.a2ui-textfield.a2ui-invalid {
+  border-color: #d4351c;
+}
+/* 選択肢: 縦に並ぶ大きな四角い欄 */
+.svc-form[data-theme='public'] .a2ui-chips-group,
+.svc-form[data-theme='public'] .ak-cards,
+.svc-form[data-theme='public'] .ak-plans {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.svc-form[data-theme='public'] :is(.a2ui-chip, .ak-card, .ak-plan) {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  border: none;
+  border-radius: 0;
+  background: none;
+  min-height: 40px;
+  padding: 7px 0 7px 54px;
+  font: inherit;
+  font-size: 17px;
+  color: #0b0c0c;
+  text-align: left;
+  cursor: pointer;
+}
+.svc-form[data-theme='public'] :is(.a2ui-chip, .ak-card, .ak-plan)::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 36px;
+  height: 36px;
+  border: 2px solid #0b0c0c;
+  background: #fff;
+}
+.svc-form[data-theme='public'] .a2ui-chip::before {
+  border-radius: 50%;
+}
+.svc-form[data-theme='public'] :is(.a2ui-chip, .ak-card, .ak-plan)[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  width: 20px;
+  height: 20px;
+  background: #0b0c0c;
+}
+.svc-form[data-theme='public'] .a2ui-chip[aria-pressed='true']::after {
+  border-radius: 50%;
+}
+.svc-form[data-theme='public'] :is(.ak-card-title, .ak-plan-title) {
+  font-size: 17px;
+  font-weight: 400;
+}
+.svc-form[data-theme='public'] :is(.ak-card-desc, .ak-plan-summary, .ak-pro, .ak-con) {
+  color: #505a5f;
+  font-size: 15px;
+}
+.svc-form[data-theme='public'] :is(.ak-icon-btn, .ak-add) {
+  border: none;
+  border-radius: 0;
+  background: #f3f2f1;
+  box-shadow: 0 2px 0 #929191;
+  padding: 8px 12px;
+  font-size: 16px;
+}
+.svc-form[data-theme='public'] .a2ui-button-primary {
+  margin-top: 32px;
+  border-radius: 0;
+  background: #00703c;
+  box-shadow: 0 2px 0 #002d18;
+  padding: 10px 22px;
+}
+.svc-form[data-theme='public'] .a2ui-button-primary p {
+  margin: 0;
+  color: #fff;
+  font-size: 18px;
+}
+.svc-form[data-theme='public'] .a2ui-error-message {
+  color: #d4351c;
+  font-weight: 700;
+  font-size: 16px;
+}

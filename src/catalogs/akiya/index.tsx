@@ -33,7 +33,10 @@ const AddressInput = createComponentImplementation(AddressInputApi, ({props}) =>
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(full)}`;
   return (
     <fieldset className="ak-block">
-      <legend className="ak-label">📍 {props.label}</legend>
+      <legend className="ak-label">
+        <span className="ak-emoji">📍</span>
+        {props.label}
+      </legend>
       <div className="ak-address">
         <input
           className="ak-input ak-pref"
@@ -86,7 +89,10 @@ const HeirsInput = createComponentImplementation(HeirsInputApi, ({props}) => {
   const update = (next: Person[]) => props.setValue(next);
   return (
     <fieldset className="ak-block">
-      <legend className="ak-label">👪 {props.label}</legend>
+      <legend className="ak-label">
+        <span className="ak-emoji">👪</span>
+        {props.label}
+      </legend>
       {props.description && <p className="ak-help">{props.description}</p>}
       <ul className="ak-people">
         {people.map((p, i) => (
@@ -147,7 +153,10 @@ const ConditionCards = createComponentImplementation(ConditionCardsApi, ({props}
     props.setValue(selected.includes(v) ? selected.filter(s => s !== v) : [...selected, v]);
   return (
     <fieldset className="ak-block">
-      <legend className="ak-label">🏚️ {props.label}</legend>
+      <legend className="ak-label">
+        <span className="ak-emoji">🏚️</span>
+        {props.label}
+      </legend>
       <div className="ak-cards">
         {props.options.map(o => {
           const on = selected.includes(o.value);
@@ -194,7 +203,10 @@ const PlanCompare = createComponentImplementation(PlanCompareApi, ({props}) => {
   const selected = (props.value ?? [])[0];
   return (
     <fieldset className="ak-block">
-      <legend className="ak-label">⚖️ {props.label}</legend>
+      <legend className="ak-label">
+        <span className="ak-emoji">⚖️</span>
+        {props.label}
+      </legend>
       <div className="ak-plans">
         {props.options.map(o => (
           <button
@@ -236,7 +248,7 @@ const Notice = createComponentImplementation(NoticeApi, ({props}) => {
   return (
     <div className={`ak-notice ak-${tone}`} role={tone === 'info' ? 'note' : 'alert'}>
       <strong>
-        {NOTICE_ICON[tone]} {props.title}
+        <span className="ak-emoji">{NOTICE_ICON[tone]}</span> {props.title}
       </strong>
       <p>{props.text}</p>
     </div>
