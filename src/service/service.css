@@ -496,7 +496,6 @@
   font-size: 12px;
 }
 .devbar-link {
-  margin-left: auto;
   font-size: 12px;
   color: #9ed3b5 !important;
 }
@@ -511,6 +510,34 @@
   color: #c8c8c8;
   font-size: 12px;
   line-height: 1.6;
+}
+.devbar-with-timer {
+  position: relative;
+  padding-right: 150px;
+  min-height: 46px;
+}
+.devbar-timer {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+.devbar-timer-main {
+  font-size: 18px;
+  font-weight: 700;
+  color: #f2f2f2;
+}
+.devbar-timer.running .devbar-timer-main {
+  color: #f2c14e;
+}
+.devbar-timer-sub {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  font-size: 11px;
+  color: #9a9a9a;
 }
 .devbar-result {
   margin-bottom: 16px;

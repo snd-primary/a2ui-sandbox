@@ -1,4 +1,4 @@
-import {useMemo, useRef, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import type {Catalog} from '@a2ui/web_core';
 import type {ReactCatalogComponent} from '@a2ui/react';
 import {basicCatalog, createProcessor} from '../a2ui/processor';
@@ -78,6 +78,11 @@ export function ServicePage() {
   const [turn, setTurn] = useState<Turn | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // タイマー: 送信した瞬間からブラウザに返答が届くまで（通信を含む体感の時間）
+  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [lastMs, setLastMs] = useState<number | null>(null);
+  // AI ごとの直近のフォーム生成時間（相談文からの1ターン目だけ）。Gemini と Jev を見比べる用
+  const [lastByEngine, setLastByEngine] = useState<Partial<Record<Engine, number>>>({});
   const resultRef = useRef<HTMLElement>(null);
   // Gemini 側の会話 ID。2ターン目以降はこれを送って会話を続ける
   const interactionId = useRef<string | undefined>(undefined);
@@ -86,6 +91,8 @@ export function ServicePage() {
   settings.current = {engine, kit};
 
   async function send(body: {consultation?: string; action?: unknown}) {
+    const t0 = performance.now();
+    setStartedAt(t0);
     setLoading(true);
     setError(null);
     requestAnimationFrame(() => resultRef.current?.scrollIntoView({behavior: 'smooth', block: 'start'}));
@@ -109,10 +116,14 @@ export function ServicePage() {
         raw: data.raw,
         afterSubmit: Boolean(body.action),
       });
+      const ms = performance.now() - t0;
+      setLastMs(ms);
+      if (!body.action) setLastByEngine(prev => ({...prev, [engine]: ms}));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
       setLoading(false);
+      setStartedAt(null);
     }
   }
 
@@ -134,6 +145,7 @@ export function ServicePage() {
   }, [turn, catalogName]);
 
   const step = !turn && !loading ? 0 : turn?.afterSubmit ? 2 : 1;
+  const timer = <Timer startedAt={startedAt} lastMs={lastMs} lastByEngine={lastByEngine} />;
 
   return (
     <>
@@ -157,7 +169,8 @@ export function ServicePage() {
           </div>
 
           <div className="svc-ask" id="consult">
-            <div className="devbar" role="group" aria-label="検証用の設定">
+            <div className="devbar devbar-with-timer" role="group" aria-label="検証用の設定">
+              {timer}
               <span className="devbar-tag">検証用</span>
               <span className="devbar-group">
                 AI:
@@ -246,6 +259,30 @@ export function ServicePage() {
 
           {error && <p className="svc-error">うまく受け付けられませんでした。時間をおいてもう一度お試しください。（{error}）</p>}
 
+          {(loading || turn) && (
+            <div className="devbar devbar-result devbar-with-timer">
+              {timer}
+              <span className="devbar-tag">検証用</span>
+              {loading || !turn ? (
+                <span>{ENGINES[settings.current.engine]} で生成中…</span>
+              ) : (
+                <>
+                  <span>
+                    {ENGINES[turn.engine]}・{KITS[turn.kit]}で生成（サーバー内の処理 {(turn.elapsedMs / 1000).toFixed(2)} 秒）
+                  </span>
+                  <details>
+                    <summary>{turn.engine === 'jev' ? 'Jev の答えと組み立てた Express' : 'AI が書いたもの（A2UI Express）'}</summary>
+                    <pre>{turn.raw}</pre>
+                  </details>
+                  <details>
+                    <summary>A2UI 1.0 メッセージ（JSON）</summary>
+                    <pre>{JSON.stringify(turn.messages, null, 2)}</pre>
+                  </details>
+                </>
+              )}
+            </div>
+          )}
+
           {loading && (
             <div className="svc-loading" aria-live="polite">
               <div className="svc-spinner" />
@@ -258,20 +295,6 @@ export function ServicePage() {
 
           {turn && !loading && (
             <div className="svc-answer">
-              <div className="devbar devbar-result">
-                <span className="devbar-tag">検証用</span>
-                <span>
-                  {ENGINES[turn.engine]}・{KITS[turn.kit]}で生成・<strong>{(turn.elapsedMs / 1000).toFixed(2)} 秒</strong>
-                </span>
-                <details>
-                  <summary>{turn.engine === 'jev' ? 'Jev の答えと組み立てた Express' : 'AI が書いたもの（A2UI Express）'}</summary>
-                  <pre>{turn.raw}</pre>
-                </details>
-                <details>
-                  <summary>A2UI 1.0 メッセージ（JSON）</summary>
-                  <pre>{JSON.stringify(turn.messages, null, 2)}</pre>
-                </details>
-              </div>
               {turn.text && (
                 <div className="svc-message">
                   <span className="svc-avatar" aria-hidden>
@@ -293,5 +316,30 @@ export function ServicePage() {
       </section>
 
     </>
+  );
+}
+
+// 検証用の帯の右上に出すタイマー。生成中は秒数が進み、終わると止まる。
+// 下の行は AI ごとの直近のフォーム生成時間（相談文を送ってから画面に返答が届くまで）
+function Timer({startedAt, lastMs, lastByEngine}: {startedAt: number | null; lastMs: number | null; lastByEngine: Partial<Record<Engine, number>>}) {
+  const [now, setNow] = useState(() => performance.now());
+  useEffect(() => {
+    if (startedAt == null) return;
+    const id = setInterval(() => setNow(performance.now()), 50);
+    return () => clearInterval(id);
+  }, [startedAt]);
+  const running = startedAt != null;
+  const ms = running ? Math.max(0, now - startedAt) : lastMs;
+  return (
+    <div className={`devbar-timer${running ? ' running' : ''}`} aria-live="off">
+      <div className="devbar-timer-main">⏱ {ms == null ? '--.--' : (ms / 1000).toFixed(2)} 秒</div>
+      <div className="devbar-timer-sub">
+        {(Object.keys(ENGINES) as Engine[]).map(e => (
+          <span key={e}>
+            {ENGINES[e]} {lastByEngine[e] == null ? '—' : `${(lastByEngine[e]! / 1000).toFixed(2)}秒`}
+          </span>
+        ))}
+      </div>
+    </div>
   );
 }
