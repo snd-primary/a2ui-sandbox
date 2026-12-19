@@ -43,17 +43,14 @@ export function SiteHeader() {
 
 const FEATURES = [
   {
-    icon: '📝',
     title: '書くのは状況だけ',
     text: '決まった項目を全部埋める必要はありません。書いていただいた内容に合わせて、必要な質問だけを表示します。',
   },
   {
-    icon: '⚖️',
     title: '相続・登記もまとめて',
     text: '名義が亡くなった方のまま、相続人が複数いる、といった状況も、そのままご相談ください。',
   },
   {
-    icon: '🚃',
     title: '遠方からでも',
     text: '鍵の郵送や、近くのご親族による立ち会いなど、現地に行けない方の進め方もご案内します。',
   },
@@ -74,9 +71,6 @@ export function SiteInfo() {
           <div className="svc-features">
             {FEATURES.map(f => (
               <div key={f.title} className="svc-feature">
-                <span className="svc-feature-icon" aria-hidden>
-                  {f.icon}
-                </span>
                 <h3>{f.title}</h3>
                 <p>{f.text}</p>
               </div>

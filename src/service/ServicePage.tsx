@@ -20,7 +20,7 @@ type Kit = 'akiya' | 'basic';
 const KITS: Record<Kit, string> = {akiya: '専用部品あり', basic: '汎用部品のみ'};
 // 生成フォームの見た目の案（form-themes.css）。JSON は同じで CSS だけ違う
 type FormTheme = 'current' | 'paper' | 'quiet' | 'public';
-const FORM_THEMES: Record<FormTheme, string> = {current: '今の', paper: 'A 書類', quiet: 'B 静か', public: 'C 公共'};
+const FORM_THEMES: Record<FormTheme, string> = {quiet: 'B 静か（採用）', paper: 'A 書類', public: 'C 公共', current: '旧デザイン'};
 // 検証用の帯に出す説明（いま選んでいるものの意味）
 const ENGINE_HELP: Record<Engine, string> = {
   gemini: 'Gemini … 相談文を読んで、フォーム（A2UI の JSON）そのものを AI が書きます。',
@@ -79,7 +79,7 @@ export function ServicePage() {
   const [engine, setEngine] = useState<Engine>('gemini');
   const [kit, setKit] = useState<Kit>('akiya');
   const [catalogName, setCatalogName] = useState('標準');
-  const [formTheme, setFormTheme] = useState<FormTheme>('current');
+  const [formTheme, setFormTheme] = useState<FormTheme>('quiet');
   const [turn, setTurn] = useState<Turn | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
