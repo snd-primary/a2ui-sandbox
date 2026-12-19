@@ -52,26 +52,6 @@ export function SiteHeader() {
   );
 }
 
-// ヒーローの左下に置く、受付の条件
-export function HeroFacts() {
-  return (
-    <dl className="svc-facts">
-      <div>
-        <dt>相談料</dt>
-        <dd>無料</dd>
-      </div>
-      <div>
-        <dt>入力の目安</dt>
-        <dd>3分ほど</dd>
-      </div>
-      <div>
-        <dt>ご連絡</dt>
-        <dd>メールで</dd>
-      </div>
-    </dl>
-  );
-}
-
 const TOPICS = [
   {title: '売りたい', text: '仲介・買取の違いから、査定の前に整えておくことまで。'},
   {title: '貸したい', text: '転勤中だけ、リフォームしてから、など条件に合わせて。'},

@@ -6,7 +6,6 @@ import {SurfaceHost} from '../a2ui/SurfaceHost';
 import {kicchiriCatalog} from '../catalogs/kicchiri';
 import {yawarakaCatalog} from '../catalogs/yawaraka';
 import {akiyaCatalog} from '../catalogs/akiya';
-import {HeroFacts} from './Site';
 import './service.css';
 import './form-themes.css';
 
@@ -73,7 +72,6 @@ const EXAMPLES = [
   },
 ];
 
-const STEPS = ['状況を書く', '質問に答える', '担当者からご連絡'];
 
 export function ServicePage() {
   const [consultation, setConsultation] = useState('');
@@ -150,7 +148,6 @@ export function ServicePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [turn, catalogName]);
 
-  const step = !turn && !loading ? 0 : turn?.afterSubmit ? 2 : 1;
   const timer = <Timer startedAt={startedAt} lastMs={lastMs} lastByEngine={lastByEngine} />;
 
   return (
@@ -272,20 +269,11 @@ export function ServicePage() {
             </div>
           </div>
 
-          <HeroFacts />
         </div>
       </section>
 
       <section className="svc-flow" ref={resultRef}>
         <div className="svc-container">
-          <ol className="svc-steps">
-            {STEPS.map((s, i) => (
-              <li key={s} className={i === step ? 'current' : i < step ? 'done' : ''}>
-                <span className="svc-step-no">{i < step ? '✓' : i + 1}</span>
-                {s}
-              </li>
-            ))}
-          </ol>
 
           {error && <p className="svc-error">うまく受け付けられませんでした。時間をおいてもう一度お試しください。（{error}）</p>}
 
@@ -336,6 +324,10 @@ export function ServicePage() {
                 </div>
               )}
               <div className="svc-form" data-theme={formTheme === 'current' ? undefined : formTheme}>
+                <div className="svc-form-head">
+                  <span className="svc-form-kind">{turn.afterSubmit ? '受付内容' : 'ご相談フォーム'}</span>
+                  <span className="svc-form-note">{turn.afterSubmit ? '送信が完了しました' : '分かる範囲でご入力ください'}</span>
+                </div>
                 {processor && <SurfaceHost key={`${turn.kit}-${catalogName}-${turn.raw.length}`} processor={processor} />}
               </div>
             </div>
