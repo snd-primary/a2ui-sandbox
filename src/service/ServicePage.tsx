@@ -156,26 +156,48 @@ export function ServicePage() {
   return (
     <>
       <section className="svc-hero">
-        <div className="svc-container svc-hero-grid">
-          <div className="svc-hero-copy">
-            <p className="svc-eyebrow">空き家の無料相談</p>
-            <h1>
-              空き家のこと、
-              <br />
-              まずは状況を書くだけ。
-            </h1>
-            <p className="svc-lead">
-              売る・貸す・管理する。まだ何も決まっていなくても大丈夫です。書いていただいた内容から、担当者が確認したいことだけをその場でお聞きします。
-            </p>
-            <ul className="svc-points">
-              <li>相談は無料</li>
-              <li>相続・登記のご相談も</li>
-              <li>遠方にお住まいでも</li>
-            </ul>
-            <HeroFacts />
-          </div>
+        <div className="svc-container svc-hero-inner">
+          <p className="svc-eyebrow">空き家の無料相談</p>
+          <h1>
+            空き家のこと、<wbr />
+            まずは状況を書くだけ。
+          </h1>
+          <p className="svc-lead">売る・貸す・管理する。まだ何も決まっていなくても大丈夫です。書いた内容から、担当者が確認したいことだけをその場でお聞きします。</p>
 
-          <div className="svc-ask" id="consult">
+          {/* チャットの入力欄のように、画面の中央に大きく置く */}
+          <div className="svc-composer" id="consult">
+            <label className="svc-visually-hidden" htmlFor="consultation">
+              いまの状況を教えてください
+            </label>
+            <textarea
+              id="consultation"
+              rows={5}
+              value={consultation}
+              placeholder="いまの状況を、思いつくまま書いてください。例: 親から相続した実家が空き家になっています。雨漏りもしていて、できれば売りたいと思っています。"
+              onChange={e => setConsultation(e.target.value)}
+              onKeyDown={e => {
+                // ⌘/Ctrl + Enter で送信
+                if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !loading && consultation.trim()) start();
+              }}
+            />
+            <div className="svc-composer-bar">
+              <span className="svc-composer-hint">⌘ + Enter で送信</span>
+              <button className="svc-send" onClick={start} disabled={loading || !consultation.trim()}>
+                {loading && !turn ? '準備しています…' : '相談をはじめる'}
+              </button>
+            </div>
+          </div>
+          <div className="svc-examples">
+            {EXAMPLES.map(ex => (
+              <button key={ex.label} type="button" onClick={() => setConsultation(ex.text)}>
+                {ex.label}
+              </button>
+            ))}
+          </div>
+          <p className="svc-fineprint">これは技術検証用の架空のページです。実在の人物や住所などの個人情報は書かないでください。</p>
+
+          {/* 検証用の設定（入力欄の下） */}
+          <div className="svc-hero-dev">
             <div className="devbar" role="group" aria-label="検証用の設定">
               <div className="devbar-head">
                 <span className="devbar-tag">検証用</span>
@@ -248,29 +270,9 @@ export function ServicePage() {
                 <li>{KIT_HELP[engine === 'jev' ? 'akiya' : kit]}</li>
               </ul>
             </div>
-            <label className="svc-ask-label" htmlFor="consultation">
-              いまの状況を教えてください
-            </label>
-            <textarea
-              id="consultation"
-              rows={6}
-              value={consultation}
-              placeholder="例: 親から相続した実家が空き家になっています。雨漏りもしていて、できれば売りたいと思っています。"
-              onChange={e => setConsultation(e.target.value)}
-            />
-            <div className="svc-examples">
-              <span>書き出しの例:</span>
-              {EXAMPLES.map(ex => (
-                <button key={ex.label} type="button" onClick={() => setConsultation(ex.text)}>
-                  {ex.label}
-                </button>
-              ))}
-            </div>
-            <button className="svc-primary" onClick={start} disabled={loading || !consultation.trim()}>
-              {loading && !turn ? '質問を準備しています…' : 'この内容で相談をはじめる'}
-            </button>
-            <p className="svc-fineprint">これは技術検証用の架空のページです。実在の人物や住所などの個人情報は書かないでください。</p>
           </div>
+
+          <HeroFacts />
         </div>
       </section>
 
