@@ -9,6 +9,9 @@
   --fill: #f4f4f3;
   --line: #e7e6e4;
   --bg: #fafaf9;
+  /* アクセントは藍1色だけ。ロゴ・番号・締めの帯に使う */
+  --accent: #22406a;
+  --accent-soft: #e9eef5;
   background: var(--bg);
   color: var(--ink);
   font-family: 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif;
@@ -51,8 +54,9 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  background: rgba(250, 250, 249, 0.9);
+  background: rgba(250, 250, 249, 0.92);
   backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
 }
 .svc-header-inner {
   display: flex;
@@ -69,8 +73,21 @@
   letter-spacing: 0.02em;
   text-decoration: none;
 }
-.svc-logo svg {
-  display: none;
+.svc-logo-mark {
+  flex: none;
+  color: var(--accent);
+}
+.svc-logo-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.svc-logo-text small {
+  margin-top: 3px;
+  color: var(--faint);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
 }
 .svc-nav {
   display: flex;
@@ -109,10 +126,12 @@
 }
 .svc-hero-copy {
   padding-top: 24px;
+  position: sticky; /* 右の相談欄が長いので、左の説明はスクロールに付いてくる */
+  top: 96px;
 }
 .svc-eyebrow {
   margin: 0 0 20px;
-  color: var(--faint);
+  color: var(--accent);
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.08em;
@@ -145,7 +164,31 @@
 .svc-points li::before {
   content: '—';
   margin-right: 10px;
+  color: var(--accent);
+}
+/* 受付の条件（ヒーロー左下） */
+.svc-facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 40px 0 0;
+  border-top: 1px solid var(--ink);
+}
+.svc-facts > div {
+  padding: 16px 0 0;
+}
+.svc-facts > div + div {
+  padding-left: 20px;
+  border-left: 1px solid var(--line);
+}
+.svc-facts dt {
   color: var(--faint);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+.svc-facts dd {
+  margin: 4px 0 0;
+  font-size: 22px;
+  font-weight: 700;
 }
 
 /* 相談欄 */
@@ -272,7 +315,7 @@
   font-weight: 700;
 }
 .svc-steps li.current .svc-step-no {
-  background: var(--ink);
+  background: var(--accent);
   color: #fff;
 }
 .svc-steps li.done .svc-step-no {
@@ -291,10 +334,10 @@
 .svc-placeholder {
   text-align: center;
   color: var(--faint);
-  font-size: 15px;
-  padding: 48px 32px;
-  border-radius: 20px;
-  background: var(--fill);
+  font-size: 14px;
+  padding: 20px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 .svc-error {
   background: #fbf1ee;
@@ -383,52 +426,115 @@
   }
 }
 
-/* 紹介・FAQ */
+/* 紹介・流れ・FAQ */
 .svc-section {
-  padding: 96px 0;
+  padding: 88px 0;
   scroll-margin-top: 72px;
+  border-top: 1px solid var(--line);
 }
 .svc-section-alt {
   background: #fff;
 }
-.svc-h2 {
-  font-size: 28px;
-  font-weight: 700;
-  margin: 0 0 40px;
+.svc-section-head {
+  margin-bottom: 40px;
 }
-.svc-features {
+.svc-section-no {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+}
+.svc-h2 {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 0;
+}
+.svc-section-lead {
+  margin: 12px 0 0;
+  max-width: 36em;
+  color: var(--sub);
+  font-size: 15px;
+}
+/* ご相談の多い内容: 細い罫線で区切った 3×2 の表 */
+.svc-topics {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 48px;
-  counter-reset: feat;
-}
-.svc-feature {
-  counter-increment: feat;
-}
-.svc-feature::before {
-  content: '0' counter(feat);
-  display: block;
-  margin-bottom: 14px;
-  color: var(--faint);
-  font-size: 13px;
-  letter-spacing: 0.08em;
-}
-.svc-feature-icon {
-  display: none;
-}
-.svc-feature h3 {
-  margin: 0 0 10px;
-  font-size: 19px;
-}
-.svc-feature p {
   margin: 0;
-  font-size: 15px;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--ink);
+}
+.svc-topics li {
+  padding: 28px 28px 32px 0;
+  border-bottom: 1px solid var(--line);
+}
+.svc-topics li:not(:nth-child(3n + 1)) {
+  padding-left: 28px;
+  border-left: 1px solid var(--line);
+}
+.svc-topics h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+.svc-topics p {
+  margin: 0;
   color: var(--sub);
-  line-height: 1.85;
+  font-size: 14px;
+  line-height: 1.8;
+}
+/* ご相談の流れ: 番号つきの4列 */
+.svc-flowlist {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.svc-flowlist li {
+  position: relative;
+  padding: 24px 24px 0 0;
+  border-top: 2px solid var(--line);
+}
+.svc-flowlist li:first-child {
+  border-top-color: var(--accent);
+}
+.svc-flow-no {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--accent);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.svc-flowlist h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+.svc-flowlist p {
+  margin: 0;
+  color: var(--sub);
+  font-size: 14px;
+  line-height: 1.8;
+}
+/* FAQ: 左に見出し、右に質問 */
+.svc-faq-grid {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 48px;
+  align-items: start;
 }
 .svc-faq {
   border-top: 1px solid var(--line);
   padding: 22px 0;
+}
+.svc-faq:first-child {
+  border-top-color: var(--ink);
 }
 .svc-faq:last-of-type {
   border-bottom: 1px solid var(--line);
@@ -440,13 +546,14 @@
   list-style: none;
   display: flex;
   justify-content: space-between;
+  gap: 16px;
 }
 .svc-faq summary::-webkit-details-marker {
   display: none;
 }
 .svc-faq summary::after {
   content: '+';
-  color: var(--faint);
+  color: var(--accent);
   font-weight: 400;
   font-size: 20px;
 }
@@ -459,26 +566,80 @@
   font-size: 15px;
 }
 
-/* フッター */
-.svc-footer {
-  padding: 40px 0 48px;
-  color: var(--faint);
-  font-size: 13px;
+/* 締めの帯 */
+.svc-cta {
+  background: var(--accent);
+  color: #fff;
+  padding: 64px 0;
 }
-.svc-footer-inner {
+.svc-cta-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 32px;
   flex-wrap: wrap;
-  border-top: 1px solid var(--line);
-  padding-top: 32px;
+}
+.svc-cta h2 {
+  margin: 0 0 8px;
+  font-size: 26px;
+}
+.svc-cta p {
+  margin: 0;
+  color: #c9d3e1;
+  font-size: 15px;
+}
+.svc-cta .svc-cta-btn {
+  flex: none;
+  padding: 16px 32px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+.svc-cta .svc-cta-btn:hover {
+  background: var(--accent-soft);
+}
+
+/* フッター */
+.svc-footer {
+  background: var(--ink);
+  color: #9a9a9a;
+  padding: 48px 0 40px;
+  font-size: 13px;
+}
+.svc-footer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding-bottom: 28px;
+  border-bottom: 1px solid #2a2a2a;
 }
 .svc-footer .svc-logo {
-  color: var(--ink);
+  color: #fff;
 }
-.svc-footer p {
-  margin: 0;
+.svc-footer .svc-logo-mark {
+  color: #fff;
+}
+.svc-footer .svc-logo-mark path {
+  stroke: var(--ink);
+}
+.svc-footer-nav {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.svc-footer-nav a {
+  color: #c8c8c8;
+  text-decoration: none;
+}
+.svc-footer-nav a:hover {
+  color: #fff;
+}
+.svc-footer-note {
+  margin: 24px 0 0;
 }
 
 /* 検証用の設定・出力（相談欄の上、生成フォームの上）
@@ -631,9 +792,28 @@
     grid-template-columns: 5.5em 1fr;
     gap: 8px;
   }
+  .svc-hero-copy {
+    position: static;
+  }
   .svc-hero-grid,
-  .svc-features {
+  .svc-faq-grid {
     grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .svc-topics,
+  .svc-flowlist {
+    grid-template-columns: 1fr;
+  }
+  .svc-topics li,
+  .svc-topics li:not(:nth-child(3n + 1)) {
+    padding: 20px 0;
+    border-left: none;
+  }
+  .svc-flowlist li {
+    padding: 20px 0;
+  }
+  .svc-section {
+    padding: 64px 0;
   }
   .svc-hero {
     padding: 40px 0;
@@ -644,9 +824,7 @@
   .svc-ask {
     padding: 22px;
   }
-  .svc-features {
-    gap: 32px;
-  }
+
   .svc-nav a:not(.svc-nav-cta) {
     display: none;
   }

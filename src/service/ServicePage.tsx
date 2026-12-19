@@ -6,6 +6,7 @@ import {SurfaceHost} from '../a2ui/SurfaceHost';
 import {kicchiriCatalog} from '../catalogs/kicchiri';
 import {yawarakaCatalog} from '../catalogs/yawaraka';
 import {akiyaCatalog} from '../catalogs/akiya';
+import {HeroFacts} from './Site';
 import './service.css';
 import './form-themes.css';
 
@@ -171,6 +172,7 @@ export function ServicePage() {
               <li>相続・登記のご相談も</li>
               <li>遠方にお住まいでも</li>
             </ul>
+            <HeroFacts />
           </div>
 
           <div className="svc-ask" id="consult">
