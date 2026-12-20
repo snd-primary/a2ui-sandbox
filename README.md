@@ -27,12 +27,17 @@ pnpm dev      # 画面（/api はサーバーに転送される）
 
 キーなしで配線だけ試すなら `pnpm server:mock`（Gemini を呼ばず固定の返答を返す）。
 
+画面の「部品セット」で、AI に使わせるカタログを切り替えられる。
+- **専用部品あり**（akiya）：所在地・相続人・状態カード・方針比較・お知らせ、の空き家相談用の部品を足したカタログ
+- **汎用部品のみ**（basic）：標準カタログだけ。段階2の見た目違いカタログでも描画できる
+
 ### 生成フォームの評価
 
 ```bash
 pnpm eval                # 全ケースを1回ずつ（server/.env の認証を使う）
 pnpm eval main short     # ケースを指定
 REPEAT=3 pnpm eval       # 各ケースを3回（生成はぶれるので傾向を見る）
+CATALOG=basic pnpm eval  # 汎用部品だけで生成させる（省略時は専用部品ありの akiya）
 ```
 
 テストケースは `server/eval/cases.ts`、観点は `docs/scenario.md`。結果は `server/eval/results/<日時>/summary.md` に出る。
@@ -42,10 +47,29 @@ REPEAT=3 pnpm eval       # 各ケースを3回（生成はぶれるので傾向�
 - `src/messages/index.ts` … 段階1で手書きした「売りたい」フォームの A2UI メッセージ
 - `src/a2ui/processor.ts` … MessageProcessor の作成と標準カタログの初期化
 - `src/a2ui/SurfaceHost.tsx` … processor が持つ surface をすべて描画する入れ物
-- `src/catalogs/` … 段階2の自前カタログ（きっちり／やわらか）
+- `src/catalogs/kicchiri`・`yawaraka` … 段階2の自前カタログ（同じ部品の見た目違い）
+- `src/catalogs/akiya` … 空き家相談の専用部品の React 実装
+- `catalog/akiya/catalog.json` … 専用カタログの仕様（AI に渡す JSON Schema）。サーバーが読む
 - `src/stages/Stage2Compare.tsx` … 同じ JSON を3つのカタログで並べて描画
-- `src/stages/Stage3Agent.tsx` … 相談文をサーバーに送り、返ってきた A2UI を描画。送信ボタンで次の画面へ
+- `src/service/ServicePage.tsx` … サービス画面（A2UI と Jev の素振りのための架空のサービス「あきや相談室」。実在しない。画面の最上部とフッターにもその旨を表示）。相談文をサーバーに送り、返ってきた A2UI を描画。送信ボタンで次の画面へ。AI・部品セットの切り替えは相談欄の上、生成時間と生の出力は生成フォームの上（「検証用」の帯）
+- `src/service/Site.tsx` / `service.css` … ヘッダー・紹介・よくある質問・フッターと見た目
+- `#dev`（`http://localhost:5173/#dev`）… 段階1〜2 の見比べと評価結果のビューア
 - `server/agent.ts` … Gemini を呼び、`@a2ui/agent` で出力を検証して A2UI 1.0 の JSON に変換する本体
 - `server/index.ts` … agent.ts を HTTP（POST /api/turn）で公開するサーバー
 - `server/eval/` … 生成フォームのテストケース（cases.ts）、自動チェック（checks.ts）、実行スクリプト（run.ts）
 - `docs/scenario.md` … ペルソナと、フォームが解決する課題・評価の観点
+
+## Jev 版（TypeSafe AI）と比べる
+
+Gemini 版はそのままに、[Jev](https://typesafe.ai) で組み立てる道を並べてあります（`server/jevAgent.ts`）。
+
+- Gemini … 相談文を読んで、フォーム（A2UI Express）そのものを書く
+- Jev … 「相続した物件か（はい/いいえ）」「売る/貸す/管理/迷い のどれか」などの決まった質問に型つきで答えるだけ。フォームはその答えをもとにテンプレートが組み立てる（部品セットは専用部品あり固定）
+
+使い方:
+
+1. `server/.env` に `TYPESAFE_API_KEY=...` を書く（console.typesafe.ai で発行。有料）
+2. 画面: 相談欄の上の「検証用」の帯で「AI: Jev」を選んで相談する。生成にかかった秒数はフォームの上に表示される
+3. 評価: `ENGINE=jev pnpm eval`。summary.md に応答時間の平均・中央値が出る
+
+キーなしで配線だけ試すときは `pnpm server:mock`（Jev も固定の答えを返す）。

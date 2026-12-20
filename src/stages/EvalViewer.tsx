@@ -5,12 +5,16 @@ import {basicCatalog, createProcessor} from '../a2ui/processor';
 import {SurfaceHost} from '../a2ui/SurfaceHost';
 import {kicchiriCatalog} from '../catalogs/kicchiri';
 import {yawarakaCatalog} from '../catalogs/yawaraka';
+import {akiyaCatalog} from '../catalogs/akiya';
 
 // `pnpm eval` が保存した結果（server/eval/results/<日時>/<ケース>-<回>.json）を読み込み、
 // 生成されたフォームをそのまま描画して、チェック結果と並べて見る。
 // 新しく eval を流したら、ページをリロードすると一覧に出る。
 
 type EvalResult = {
+  catalog?: 'akiya' | 'basic'; // どの部品セットで生成させたか（古い結果には無い＝basic）
+  engine?: 'gemini' | 'jev'; // どの AI で生成したか（古い結果には無い＝gemini）
+  elapsedMs?: number; // 生成にかかった時間
   case: {id: string; title: string; consultation: string};
   text: string;
   raw: string;
@@ -63,7 +67,9 @@ export function EvalViewer() {
 
   const processor = useMemo(() => {
     if (!result) return null;
-    const p = createProcessor(CATALOGS[catalogName], `eval/${catalogName}`);
+    // 専用部品ありで生成した結果は空き家カタログで描く。汎用部品のみの結果は見た目を切り替えられる
+    const isAkiya = result.catalog === 'akiya';
+    const p = createProcessor(isAkiya ? akiyaCatalog : CATALOGS[catalogName], isAkiya ? 'eval/akiya' : `eval/${catalogName}`);
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       p.processMessages(structuredClone(result.messages) as any);
@@ -95,8 +101,9 @@ export function EvalViewer() {
             </button>
           ))}
         </span>
+        {result?.catalog !== 'akiya' && (
         <span className="catalog-switch">
-          カタログ:
+          見た目:
           {Object.keys(CATALOGS).map(name => (
             <label key={name}>
               <input type="radio" name="eval-catalog" checked={catalogName === name} onChange={() => setCatalogName(name)} />
@@ -104,12 +111,15 @@ export function EvalViewer() {
             </label>
           ))}
         </span>
+        )}
       </div>
 
       {result && (
         <div className="eval-body">
           <section>
-            <h2 className="pane-title">{result.case.title}</h2>
+            <h2 className="pane-title">
+              {result.case.title}（{result.engine === 'jev' ? 'Jev' : 'Gemini'}・{result.catalog === 'akiya' ? '専用部品あり' : '汎用部品のみ'}{result.elapsedMs != null ? `・${(result.elapsedMs / 1000).toFixed(2)} 秒` : ''}）
+            </h2>
             <blockquote className="eval-consultation">{result.case.consultation}</blockquote>
             {result.text && <p className="ai-text">🤖 {result.text}</p>}
             {processor && <SurfaceHost key={`${path}-${catalogName}`} processor={processor} />}
