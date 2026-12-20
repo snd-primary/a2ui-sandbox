@@ -652,6 +652,11 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
+.devbar-model {
+  color: #9a9a9a;
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
 .devbar-note {
   color: #9a9a9a;
   font-size: 12px;

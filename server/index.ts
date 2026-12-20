@@ -11,7 +11,10 @@ type Request = TurnRequest & {engine?: Engine};
 
 const PORT = Number(process.env.PORT ?? 8787);
 
-// --- 3. HTTP サーバー（POST /api/turn だけ） -----------------------------------------
+// 画面に出す Gemini のモデル名（モックのときはそう分かるように）
+const GEMINI_MODEL_LABEL = MOCK ? `${MODEL} / モック` : MODEL;
+
+// --- 3. HTTP サーバー（POST /api/turn と、モデル名を返す GET /api/info） -------------
 async function readJson(req: IncomingMessage): Promise<Request> {
   const chunks: Buffer[] = [];
   for await (const c of req) chunks.push(c as Buffer);
@@ -19,6 +22,10 @@ async function readJson(req: IncomingMessage): Promise<Request> {
 }
 
 createServer(async (req, res) => {
+  if (req.method === 'GET' && req.url === '/api/info') {
+    res.writeHead(200, {'content-type': 'application/json'}).end(JSON.stringify({geminiModel: GEMINI_MODEL_LABEL}));
+    return;
+  }
   if (req.method !== 'POST' || req.url !== '/api/turn') {
     res.writeHead(404).end();
     return;
@@ -30,7 +37,7 @@ createServer(async (req, res) => {
     const result = engine === 'jev' ? await runJevTurn(body) : await runTurn(body);
     const elapsedMs = Math.round(performance.now() - started);
     console.log('[turn]', engine, body.action ? 'action' : 'consultation', `${elapsedMs}ms`);
-    res.writeHead(200, {'content-type': 'application/json'}).end(JSON.stringify({...result, engine, elapsedMs}));
+    res.writeHead(200, {'content-type': 'application/json'}).end(JSON.stringify({...result, engine, elapsedMs, model: engine === 'gemini' ? GEMINI_MODEL_LABEL : undefined}));
   } catch (e) {
     console.error(e);
     res

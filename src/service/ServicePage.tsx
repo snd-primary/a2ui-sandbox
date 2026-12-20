@@ -39,6 +39,7 @@ const LOOKS: Record<string, Catalog<ReactCatalogComponent>> = {
 
 type Turn = {
   engine: Engine;
+  model?: string; // Gemini のときに使ったモデル名（サーバーの GEMINI_MODEL）
   elapsedMs: number;
   kit: Kit;
   text: string; // AI の地の文
@@ -87,6 +88,14 @@ export function ServicePage() {
   const [lastMs, setLastMs] = useState<number | null>(null);
   // AI ごとの直近のフォーム生成時間（相談文からの1ターン目だけ）。Gemini と Jev を見比べる用
   const [lastByEngine, setLastByEngine] = useState<Partial<Record<Engine, number>>>({});
+  // サーバーが使う Gemini のモデル名（server/.env の GEMINI_MODEL）。設定欄に出す
+  const [geminiModel, setGeminiModel] = useState<string | null>(null);
+  useEffect(() => {
+    fetch('/api/info')
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => setGeminiModel(data?.geminiModel ?? null))
+      .catch(() => {});
+  }, []);
   const resultRef = useRef<HTMLElement>(null);
   // Gemini 側の会話 ID。2ターン目以降はこれを送って会話を続ける
   const interactionId = useRef<string | undefined>(undefined);
@@ -113,6 +122,7 @@ export function ServicePage() {
       interactionId.current = data.interactionId;
       setTurn({
         engine: data.engine ?? engine,
+        model: data.model,
         elapsedMs: data.elapsedMs ?? 0,
         kit: usedKit,
         text: data.text,
@@ -211,6 +221,7 @@ export function ServicePage() {
                       <label key={k}>
                         <input type="radio" name="engine" checked={engine === k} onChange={() => setEngine(k)} />
                         {ENGINES[k]}
+                        {k === 'gemini' && geminiModel && <span className="devbar-model">（{geminiModel}）</span>}
                       </label>
                     ))}
                   </span>
@@ -284,7 +295,7 @@ export function ServicePage() {
                 <span className="devbar-status">
                   {loading || !turn
                     ? `${ENGINES[settings.current.engine]} で生成中…`
-                    : `${ENGINES[turn.engine]}・${KITS[turn.kit]}で生成（サーバー内の処理 ${(turn.elapsedMs / 1000).toFixed(2)} 秒）`}
+                    : `${ENGINES[turn.engine]}${turn.model ? `（${turn.model}）` : ''}・${KITS[turn.kit]}で生成（サーバー内の処理 ${(turn.elapsedMs / 1000).toFixed(2)} 秒）`}
                 </span>
                 {timer}
               </div>
