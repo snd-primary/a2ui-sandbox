@@ -5,10 +5,12 @@
 //   ── システムプロンプト（カタログの仕様つき）＋入力 ──▶ Gemini
 //   Gemini ── 文章 ＋ <a2ui>…</a2ui>（A2UI Express という短い書式）──▶ ここ
 //   ここ ── @a2ui/agent で検証して A2UI 1.0 の JSON に変換 ──▶ 呼び出し元
-import {GoogleGenAI} from '@google/genai';
+import {GoogleGenAI, type Interactions} from '@google/genai';
 import {A2uiError, A2uiGenerator, CatalogConfig} from '@a2ui/agent';
 
 export const MODEL = process.env.GEMINI_MODEL ?? 'gemini-3.8-flash';
+// 思考の深さ。モデル既定の medium だとフォーム本体の約3倍のトークンを思考に使って遅いので、low を既定にしている
+const THINKING_LEVEL = (process.env.GEMINI_THINKING_LEVEL || 'low') as Interactions.ThinkingLevel;
 
 // --- 1. カタログを読み込み、プロンプト用の説明を作る -------------------------------
 // 2種類のカタログを用意して、リクエストごとにどちらを使うか選べるようにしている。
@@ -102,6 +104,7 @@ async function callModel(systemPrompt: string, input: string, previousId?: strin
     system_instruction: systemPrompt,
     input,
     previous_interaction_id: previousId,
+    generation_config: {thinking_level: THINKING_LEVEL},
   });
 }
 
