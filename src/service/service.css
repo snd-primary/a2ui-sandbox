@@ -587,7 +587,6 @@
   gap: 14px;
   padding: 14px 18px 16px;
   border: 1px solid #000;
-  border-radius: 12px;
   background: #1a1a1a;
   color: #ededed;
   font-size: 14px;
@@ -601,10 +600,29 @@
   padding-bottom: 12px;
   border-bottom: 1px solid #333;
 }
+/* 閉じたとき: 見出しの行だけなので、下の区切り線は要らない */
+.devbar-head:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+.devbar-toggle {
+  flex: none;
+  width: 6.5em;
+  padding: 4px 0;
+  border: 1px solid #555;
+  border-radius: 0;
+  background: transparent;
+  color: #ededed;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.devbar-toggle:hover {
+  background: #333;
+}
 .devbar-tag {
   flex: none;
   padding: 2px 10px;
-  border-radius: 4px;
   background: #f2c14e;
   color: #1a1a1a;
   font-size: 12px;
@@ -628,7 +646,6 @@
 }
 .devbar .devbar-button {
   padding: 8px 16px;
-  border-radius: 8px;
   background: #f2c14e;
   color: #1a1a1a;
   font-weight: 700;
@@ -688,7 +705,6 @@
   gap: 8px;
   margin: 0;
   padding: 12px 14px 12px 28px;
-  border-radius: 8px;
   background: #242424;
   color: #c8c8c8;
   font-size: 12.5px;
@@ -736,7 +752,6 @@
   background: #000;
   color: #e6e6e6;
   padding: 10px 12px;
-  border-radius: 6px;
   max-height: 320px;
   overflow: auto;
   font-size: 11.5px;

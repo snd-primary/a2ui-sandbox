@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useRef, useState} from 'react';
+import {useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
 import type {Catalog} from '@a2ui/web_core';
 import type {ReactCatalogComponent} from '@a2ui/react';
 import {basicCatalog, createProcessor} from '../a2ui/processor';
@@ -210,17 +210,19 @@ export function ServicePage() {
 
           {/* 検証用の設定（入力欄の下） */}
           <div className="svc-hero-dev">
-            <div className="devbar" role="group" aria-label="検証用の設定">
-              <div className="devbar-head">
-                <span className="devbar-tag">検証用</span>
+            <DevBar
+              name="settings"
+              label="検証用の設定"
+              timer={timer}
+              head={<>
                 <a className="devbar-link" href="#dev">
                   段階1〜2・評価結果 →
                 </a>
                 <a className="devbar-link" href="#staff" target="_blank" rel="noreferrer">
                   担当者の画面 →
                 </a>
-                {timer}
-              </div>
+              </>}
+            >
               <div className="devbar-rows">
                 <div className="devbar-row">
                   <span className="devbar-key">AI</span>
@@ -285,7 +287,7 @@ export function ServicePage() {
                 <li>{ENGINE_HELP[engine]}</li>
                 <li>{KIT_HELP[engine === 'jev' ? 'akiya' : kit]}</li>
               </ul>
-            </div>
+            </DevBar>
           </div>
 
         </div>
@@ -297,16 +299,19 @@ export function ServicePage() {
           {error && <p className="svc-error">うまく受け付けられませんでした。時間をおいてもう一度お試しください。（{error}）</p>}
 
           {(loading || turn) && (
-            <div className="devbar devbar-result">
-              <div className="devbar-head">
-                <span className="devbar-tag">検証用</span>
+            <DevBar
+              name="result"
+              label="検証用の出力"
+              className="devbar-result"
+              timer={timer}
+              head={
                 <span className="devbar-status">
                   {loading || !turn
                     ? `${ENGINES[settings.current.engine]} で生成中…`
                     : `${ENGINES[turn.engine]}${turn.model ? `（${turn.model}）` : ''}・${KITS[turn.kit]}で生成（サーバー内の処理 ${(turn.elapsedMs / 1000).toFixed(2)} 秒）`}
                 </span>
-                {timer}
-              </div>
+              }
+            >
               {/* 同じタブで移ると入力途中のフォームが消えるので、別のタブで開く */}
               {!loading && turn && (
                 <div className="devbar-staff">
@@ -330,7 +335,7 @@ export function ServicePage() {
                   </details>
                 </div>
               )}
-            </div>
+            </DevBar>
           )}
 
           {loading && (
@@ -373,6 +378,30 @@ export function ServicePage() {
       </section>
 
     </>
+  );
+}
+
+// 検証用の黒い帯。閉じると見出しの行（タイマーつき）だけになる。
+// 開閉はブラウザに覚えておき、再読み込みしても同じ状態で出す。
+function DevBar({name, label, className = '', head, timer, children}: {name: string; label: string; className?: string; head: ReactNode; timer: ReactNode; children: ReactNode}) {
+  const key = `devbar-closed:${name}`;
+  const [open, setOpen] = useState(() => localStorage.getItem(key) !== '1');
+  function toggle() {
+    localStorage.setItem(key, open ? '1' : '0');
+    setOpen(!open);
+  }
+  return (
+    <div className={`devbar ${className}`} role="group" aria-label={label}>
+      <div className="devbar-head">
+        <button type="button" className="devbar-toggle" aria-expanded={open} onClick={toggle}>
+          {open ? '▼ 閉じる' : '▶ 開く'}
+        </button>
+        <span className="devbar-tag">検証用</span>
+        {head}
+        {timer}
+      </div>
+      {open && children}
+    </div>
   );
 }
 
