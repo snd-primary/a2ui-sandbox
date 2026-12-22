@@ -982,12 +982,14 @@
                   },
                   "pros": {
                     "type": "array",
+                    "description": "Short phrases as an array of strings, e.g. [\"早い\", \"家財ごと可\"]. Never a single string.",
                     "items": {
                       "type": "string"
                     }
                   },
                   "cons": {
                     "type": "array",
+                    "description": "Short phrases as an array of strings, e.g. [\"早い\", \"家財ごと可\"]. Never a single string.",
                     "items": {
                       "type": "string"
                     }
