@@ -69,8 +69,9 @@ const AGENTS: Record<CatalogKind, ReturnType<typeof setup>> = {basic: setup('bas
 //   - APIキー:            GEMINI_API_KEY
 //   - デフォルト認証(ADC): GOOGLE_GENAI_USE_ENTERPRISE=true ＋ GOOGLE_CLOUD_PROJECT ＋ GOOGLE_CLOUD_LOCATION
 //     （gcloud auth application-default login 済みの認証情報で Gemini platform（旧 Vertex AI）を呼ぶ）
-// Workers では環境変数が自動で読まれないので、APIキーは明示して渡す
-const ai = new GoogleGenAI({apiKey: process.env.GEMINI_API_KEY});
+// Workers では環境変数が自動で読まれないので、APIキーは明示して渡す。
+// キーがないと作る時点でエラーになるので、最初に呼ぶときに作る（デプロイ直後の、キー登録前でも起動できるように）
+let client: GoogleGenAI | undefined;
 export const USE_ADC = process.env.GOOGLE_GENAI_USE_ENTERPRISE === 'true' || process.env.GOOGLE_GENAI_USE_VERTEXAI === 'true';
 
 // MOCK_LLM=1 のときは Gemini を呼ばず、決まった返答を返す（キーなしで配線だけ試す用）
@@ -103,7 +104,8 @@ submit = Button(Text("この内容で相談する"), "primary", action=Event("su
 </a2ui>`;
 async function callModel(systemPrompt: string, input: string, previousId?: string, kind: CatalogKind = 'akiya') {
   if (MOCK) return {id: 'mock', output_text: kind === 'akiya' ? MOCK_REPLY_AKIYA : MOCK_REPLY};
-  return ai.interactions.create({
+  client ??= new GoogleGenAI({apiKey: process.env.GEMINI_API_KEY});
+  return client.interactions.create({
     model: MODEL,
     system_instruction: systemPrompt,
     input,
