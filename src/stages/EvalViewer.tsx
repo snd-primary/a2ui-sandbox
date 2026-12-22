@@ -23,7 +23,8 @@ type EvalResult = {
 };
 
 // Vite の機能で、結果フォルダの JSON をまとめて読み込めるようにする（中身は選んだときに読む）
-const files = import.meta.glob<EvalResult>('../../server/eval/results/*/*.json', {import: 'default'});
+// 結果は手元だけのものなので、公開用のビルドには含めない
+const files = import.meta.env.DEV ? import.meta.glob<EvalResult>('../../server/eval/results/*/*.json', {import: 'default'}) : {};
 
 // パスから「実行日時」と「ケース-回」を取り出す
 function parse(path: string) {

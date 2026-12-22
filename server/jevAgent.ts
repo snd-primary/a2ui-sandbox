@@ -14,7 +14,8 @@
 // そのかわり、聞く項目の選び方（どの部品を出すか）は毎回同じ型で返ってくる。
 // 市区町村だけは、Jev が答えた都道府県と全国の一覧を使って、コードの側で相談文から拾う（findCity.ts）。
 import {TypeSafeClient, choice, noul, score} from '@typesafe-ai/sdk';
-import {A2uiGenerator, CatalogConfig} from '@a2ui/agent';
+import {A2uiGenerator, CatalogConfig, InMemoryCatalogProvider} from '@a2ui/agent';
+import akiyaCatalog from '../catalog/akiya/catalog.json' with {type: 'json'};
 import type {TurnRequest} from './agent.ts';
 import {findCity} from './findCity.ts';
 
@@ -24,7 +25,7 @@ export const JEV_MOCK = process.env.MOCK_LLM === '1';
 // Jev 版は専用部品のある akiya カタログだけで組み立てる
 const AKIYA_ID = 'https://a2ui-sandbox.local/catalogs/akiya/v1/catalog.json';
 const a2ui = new A2uiGenerator([
-  CatalogConfig.fromPath(new URL('../catalog/akiya/catalog.json', import.meta.url).pathname),
+  new CatalogConfig(new InMemoryCatalogProvider(akiyaCatalog).load()),
 ]).createProcessor({supportedCatalogIds: [AKIYA_ID]});
 
 // --- 1. Jev に聞く質問 -----------------------------------------------------------------

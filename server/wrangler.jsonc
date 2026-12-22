@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "a2ui-sandbox",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  // process.env から APIキーなどを読めるようにする
+  "compatibility_flags": ["nodejs_compat"],
+  // 画面（pnpm build の出力）。ここにないパス（/api/...）だけが worker.ts に届く
+  "assets": {"directory": "../dist"},
+  "observability": {"enabled": true},
+  "vars": {
+    // 1日に AI を呼ぶ回数の上限（全員の合計）。0 にするとその AI を止められる
+    "DAILY_LIMIT_GEMINI": 50,
+    "DAILY_LIMIT_JEV": 200
+  },
+  // 1人（IP アドレス）が1分間に送れる回数
+  "ratelimits": [{"name": "PER_IP", "namespace_id": "1001", "simple": {"limit": 6, "period": 60}}],
+  "durable_objects": {"bindings": [{"name": "USAGE", "class_name": "Usage"}]},
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["Usage"]}]
+}

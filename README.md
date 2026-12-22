@@ -42,6 +42,19 @@ CATALOG=basic pnpm eval  # 汎用部品だけで生成させる（省略時は�
 
 テストケースは `server/eval/cases.ts`、観点は `docs/scenario.md`。結果は `server/eval/results/<日時>/summary.md` に出る。
 
+## 公開（Cloudflare Workers）
+
+```bash
+pnpm --dir server exec wrangler login                        # 初回だけ
+pnpm run deploy                                              # ビルドしてデプロイ
+pnpm --dir server exec wrangler secret put GEMINI_API_KEY    # 初回だけ。キーを貼り付ける
+pnpm --dir server exec wrangler secret put TYPESAFE_API_KEY  # 初回だけ
+```
+
+誰でも触れるので、1人が1分間に送れる回数と、1日に AI を呼ぶ回数の合計に上限を付けている（`server/wrangler.jsonc`）。
+`DAILY_LIMIT_GEMINI` か `DAILY_LIMIT_JEV` を 0 にしてデプロイし直すと、その AI を止められる。
+エラーの詳しい内容は `pnpm --dir server exec wrangler tail` で見る。
+
 ## 構成
 
 - `src/messages/index.ts` … 段階1で手書きした「売りたい」フォームの A2UI メッセージ
@@ -55,9 +68,10 @@ CATALOG=basic pnpm eval  # 汎用部品だけで生成させる（省略時は�
 - `src/service/Site.tsx` / `service.css` … ヘッダー・紹介・よくある質問・フッターと見た目
 - `#dev`（`http://localhost:5173/#dev`）… 段階1〜2 の見比べと評価結果のビューア
 - `#staff`（`http://localhost:5173/#staff`）… 担当者の画面（`src/service/StaffPage.tsx`）。送信された相談の元の文章と回答を読む
-- `server/submissions.ts` … 送信された値を、そのときのフォームの A2UI と突き合わせて「質問と答え」に直し、担当者の画面に渡す。メモリに持つだけなので、サーバーを再起動すると消える
+- `src/service/submissions.ts` … 送信された値を、そのときのフォームの A2UI と突き合わせて「質問と答え」に直し、担当者の画面に渡す。控えは相談者のブラウザ（localStorage）にだけ置くので、見えるのは同じブラウザから送った相談だけ
 - `server/agent.ts` … Gemini を呼び、`@a2ui/agent` で出力を検証して A2UI 1.0 の JSON に変換する本体
-- `server/index.ts` … agent.ts を HTTP（POST /api/turn）で公開するサーバー
+- `server/index.ts` … agent.ts を HTTP（POST /api/turn）で公開する、手元用の Node サーバー
+- `server/worker.ts`・`wrangler.jsonc` … 公開用（Cloudflare Workers）の入口と設定。index.ts と同じ API に、利用回数の上限などを足したもの
 - `server/eval/` … 生成フォームのテストケース（cases.ts）、自動チェック（checks.ts）、実行スクリプト（run.ts）
 - `docs/scenario.md` … ペルソナと、フォームが解決する課題・評価の観点
 

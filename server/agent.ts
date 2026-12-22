@@ -6,7 +6,10 @@
 //   Gemini ── 文章 ＋ <a2ui>…</a2ui>（A2UI Express という短い書式）──▶ ここ
 //   ここ ── @a2ui/agent で検証して A2UI 1.0 の JSON に変換 ──▶ 呼び出し元
 import {GoogleGenAI, type Interactions} from '@google/genai';
-import {A2uiError, A2uiGenerator, CatalogConfig} from '@a2ui/agent';
+import {A2uiError, A2uiGenerator, CatalogConfig, InMemoryCatalogProvider} from '@a2ui/agent';
+// Workers にはファイルがないので、カタログはパスから読まず import でコードに含める
+import basicCatalog from './node_modules/@a2ui/web_core/src/v1_0/schemas/catalogs/basic/catalog.json' with {type: 'json'};
+import akiyaCatalog from '../catalog/akiya/catalog.json' with {type: 'json'};
 
 export const MODEL = process.env.GEMINI_MODEL ?? 'gemini-3.8-flash';
 // 思考の深さ。モデル既定の medium だとフォーム本体の約3倍のトークンを思考に使って遅いので、low を既定にしている
@@ -19,14 +22,14 @@ const THINKING_LEVEL = (process.env.GEMINI_THINKING_LEVEL || 'low') as Interacti
 // AI に渡す「使える部品の一覧と書き方」は、カタログの JSON から自動生成される。
 export type CatalogKind = 'basic' | 'akiya';
 
-const CATALOGS: Record<CatalogKind, {id: string; path: string}> = {
+const CATALOGS: Record<CatalogKind, {id: string; document: Record<string, unknown>}> = {
   basic: {
     id: 'https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json',
-    path: new URL('./node_modules/@a2ui/web_core/src/v1_0/schemas/catalogs/basic/catalog.json', import.meta.url).pathname,
+    document: basicCatalog,
   },
   akiya: {
     id: 'https://a2ui-sandbox.local/catalogs/akiya/v1/catalog.json',
-    path: new URL('../catalog/akiya/catalog.json', import.meta.url).pathname,
+    document: akiyaCatalog,
   },
 };
 
@@ -53,8 +56,8 @@ const ROLE_PROMPT = `あなたは「空き家の相談窓口」の受付アシ�
 `;
 
 function setup(kind: CatalogKind) {
-  const {id, path} = CATALOGS[kind];
-  const generator = new A2uiGenerator([CatalogConfig.fromPath(path)]);
+  const {id, document} = CATALOGS[kind];
+  const generator = new A2uiGenerator([new CatalogConfig(new InMemoryCatalogProvider(document).load())]);
   // ブラウザ（レンダラー）が「このカタログなら描けます」と申告する内容。
   // 本来はリクエストに載せて送ってもらうが、素振りなので固定にしている。
   const processor = generator.createProcessor({supportedCatalogIds: [id]});
@@ -66,7 +69,8 @@ const AGENTS: Record<CatalogKind, ReturnType<typeof setup>> = {basic: setup('bas
 //   - APIキー:            GEMINI_API_KEY
 //   - デフォルト認証(ADC): GOOGLE_GENAI_USE_ENTERPRISE=true ＋ GOOGLE_CLOUD_PROJECT ＋ GOOGLE_CLOUD_LOCATION
 //     （gcloud auth application-default login 済みの認証情報で Gemini platform（旧 Vertex AI）を呼ぶ）
-const ai = new GoogleGenAI({});
+// Workers では環境変数が自動で読まれないので、APIキーは明示して渡す
+const ai = new GoogleGenAI({apiKey: process.env.GEMINI_API_KEY});
 export const USE_ADC = process.env.GOOGLE_GENAI_USE_ENTERPRISE === 'true' || process.env.GOOGLE_GENAI_USE_VERTEXAI === 'true';
 
 // MOCK_LLM=1 のときは Gemini を呼ばず、決まった返答を返す（キーなしで配線だけ試す用）

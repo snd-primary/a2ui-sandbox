@@ -6,6 +6,7 @@ import {SurfaceHost} from '../a2ui/SurfaceHost';
 import {kicchiriCatalog} from '../catalogs/kicchiri';
 import {yawarakaCatalog} from '../catalogs/yawaraka';
 import {akiyaCatalog} from '../catalogs/akiya';
+import {recordSubmission} from './submissions';
 import './service.css';
 import './form-themes.css';
 
@@ -99,13 +100,13 @@ export function ServicePage() {
   const resultRef = useRef<HTMLElement>(null);
   // Gemini 側の会話 ID。2ターン目以降はこれを送って会話を続ける
   const interactionId = useRef<string | undefined>(undefined);
-  // いまの相談の番号と、送った時点の相談文。フォームの送信に添えて、担当者の画面で元の文章と一緒に読めるようにする
+  // いまの相談の番号と、送った時点の相談文。フォームの送信のときに控えて、担当者の画面で元の文章と一緒に読めるようにする
   const current = useRef({id: '', consultation: ''});
   // 送信ボタン（processor のコールバック）からも最新の設定を読めるように ref にも持つ
   const settings = useRef({engine, kit});
   settings.current = {engine, kit};
 
-  async function send(body: {consultation?: string; action?: unknown; submission?: unknown}) {
+  async function send(body: {consultation?: string; action?: unknown}) {
     const t0 = performance.now();
     setStartedAt(t0);
     setLoading(true);
@@ -154,9 +155,11 @@ export function ServicePage() {
   const processor = useMemo(() => {
     if (!turn) return null;
     const catalog = turn.kit === 'akiya' ? akiyaCatalog : LOOKS[catalogName];
-    const p = createProcessor(catalog, turn.kit === 'akiya' ? 'akiya' : catalogName, action =>
-      void send({action, submission: {...current.current, formMessages: turn.messages}}),
-    );
+    const p = createProcessor(catalog, turn.kit === 'akiya' ? 'akiya' : catalogName, action => {
+      // AI の返答に失敗しても相談が失われないよう、先に控える
+      recordSubmission({...current.current, formMessages: turn.messages}, action, turn.engine);
+      void send({action});
+    });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     p.processMessages(structuredClone(turn.messages) as any);
     return p;
@@ -216,7 +219,7 @@ export function ServicePage() {
               timer={timer}
               head={<>
                 <a className="devbar-link" href="#dev">
-                  段階1〜2・評価結果 →
+                  {import.meta.env.DEV ? '段階1〜2・評価結果 →' : '手書き JSON の見比べ →'}
                 </a>
                 <a className="devbar-link" href="#staff" target="_blank" rel="noreferrer">
                   担当者の画面 →

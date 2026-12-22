@@ -4,7 +4,8 @@
 // そこで、そのとき画面に出していたフォームの A2UI メッセージと突き合わせて「質問のラベル」と「答えの表示名」に直す。
 // Gemini 版でも Jev 版でも、フォームは同じ A2UI の形なので、読み方は1つで済む。
 //
-// 検証用なのでメモリに持つだけ。サーバーを再起動すると消える。
+// 控えは相談者のブラウザ（localStorage）にだけ置く。公開しても、ほかの人の相談文や連絡先が見えないようにするため。
+// つまり担当者の画面に出るのは、同じブラウザから送った相談だけ。
 
 type Json = Record<string, unknown>;
 
@@ -27,13 +28,22 @@ export type Submission = {
   answers: Answer[];
 };
 
-/** ブラウザがアクションと一緒に送ってくるもの */
+/** 送信のときに、アクションと一緒に渡すもの */
 export type SubmissionInput = {id: string; consultation: string; formMessages: unknown[]};
 
 const MAX = 50;
 // rounds: 送信1回分ずつの回答。Gemini 版は追加の質問を返すことがあり、そのときは2回目以降が増える
 type Stored = Omit<Submission, 'answers'> & {forms: string[]; rounds: Answer[][]};
-const submissions = new Map<string, Stored>();
+const KEY = 'akiya-submissions';
+
+/** 古い順 */
+function load(): Stored[] {
+  try {
+    return JSON.parse(localStorage.getItem(KEY) ?? '[]');
+  } catch {
+    return [];
+  }
+}
 
 const isObject = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isEmpty = (v: unknown) => v == null || v === '' || (Array.isArray(v) && v.length === 0);
@@ -93,7 +103,8 @@ export function recordSubmission(input: SubmissionInput, action: unknown, engine
   const answers = readAnswers(input.formMessages, action);
   if (answers.length === 0) return; // 入力欄のない画面のボタンは相談の送信ではない
   const form = JSON.stringify(input.formMessages);
-  const s: Stored = submissions.get(input.id) ?? {
+  const list = load();
+  const s: Stored = list.find(x => x.id === input.id) ?? {
     id: input.id,
     engine,
     receivedAt: new Date().toISOString(),
@@ -106,8 +117,8 @@ export function recordSubmission(input: SubmissionInput, action: unknown, engine
   const i = at >= 0 ? at : s.forms.length;
   s.forms[i] = form;
   s.rounds[i] = answers;
-  submissions.set(s.id, s);
-  if (submissions.size > MAX) submissions.delete(submissions.keys().next().value!);
+  if (!list.includes(s)) list.push(s);
+  localStorage.setItem(KEY, JSON.stringify(list.slice(-MAX)));
 }
 
 /** 何回かに分かれた回答を1つにまとめる。同じ項目を聞き直していたら新しい回答にする（空なら前の回答を残す） */
@@ -119,5 +130,5 @@ function mergeRounds(rounds: Answer[][]): Answer[] {
 
 /** 新しい順 */
 export function listSubmissions(): Submission[] {
-  return [...submissions.values()].reverse().map(({forms: _forms, rounds, ...s}) => ({...s, answers: mergeRounds(rounds)}));
+  return load().reverse().map(({forms: _forms, rounds, ...s}) => ({...s, answers: mergeRounds(rounds)}));
 }

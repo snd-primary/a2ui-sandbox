@@ -48,9 +48,12 @@ function DevPage() {
         <button className={tab === 'stage2' ? 'active' : ''} onClick={() => setTab('stage2')}>
           段階1〜2: 手書きJSONを見比べる
         </button>
-        <button className={tab === 'eval' ? 'active' : ''} onClick={() => setTab('eval')}>
-          評価結果を見る
-        </button>
+        {/* 評価結果は手元にしかないので、公開したページでは出さない */}
+        {import.meta.env.DEV && (
+          <button className={tab === 'eval' ? 'active' : ''} onClick={() => setTab('eval')}>
+            評価結果を見る
+          </button>
+        )}
       </nav>
       {tab === 'stage2' && <Stage2Compare />}
       {tab === 'eval' && <EvalViewer />}

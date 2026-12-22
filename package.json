@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "server": "pnpm --dir server dev",
     "server:mock": "pnpm --dir server mock",
-    "eval": "pnpm --dir server eval"
+    "eval": "pnpm --dir server eval",
+    "deploy": "pnpm build && pnpm --dir server exec wrangler deploy"
   },
   "dependencies": {
     "@a2ui/markdown-it": "^0.2.5",

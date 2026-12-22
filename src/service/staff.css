@@ -5,7 +5,7 @@
 .staff-header,
 .staff-body,
 .staff-empty,
-.staff > .svc-error {
+.staff-note {
   box-sizing: border-box;
   max-width: 1120px;
   margin: 0 auto;
@@ -34,6 +34,11 @@
   cursor: pointer;
 }
 .staff-empty {
+  color: var(--sub);
+}
+.staff-note {
+  margin-bottom: 24px;
+  font-size: 13px;
   color: var(--sub);
 }
 .staff-body {
