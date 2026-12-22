@@ -12,9 +12,11 @@
 //
 // Jev は自由な文章を返さないので、「上田市」のような地名の抜き出しや、相談ごとの言い回しはできない。
 // そのかわり、聞く項目の選び方（どの部品を出すか）は毎回同じ型で返ってくる。
+// 市区町村だけは、Jev が答えた都道府県と全国の一覧を使って、コードの側で相談文から拾う（findCity.ts）。
 import {TypeSafeClient, choice, noul, score} from '@typesafe-ai/sdk';
 import {A2uiGenerator, CatalogConfig} from '@a2ui/agent';
 import type {TurnRequest} from './agent.ts';
+import {findCity} from './findCity.ts';
 
 export const JEV_MODEL = process.env.TYPESAFE_DEFAULT_MODEL ?? 'jev-latest';
 export const JEV_MOCK = process.env.MOCK_LLM === '1';
@@ -125,7 +127,7 @@ const TITLES: Record<Answers['intent'], string> = {
   undecided: '## 空き家をどうするかのご相談',
 };
 
-function buildExpress(a: Answers): string {
+function buildExpress(a: Answers, consultation: string): string {
   const lines: string[] = ['surface("main")'];
   const children: string[] = ['title', 'lead'];
   const add = (id: string, expr: string) => {
@@ -134,7 +136,7 @@ function buildExpress(a: Answers): string {
   };
   const form: Record<string, string> = {
     pref: a.prefecture === 'unknown' ? '""' : `"${a.prefecture}"`,
-    city: '""',
+    city: `"${findCity(consultation, a.prefecture)}"`,
     detail: '""',
     email: '""',
   };
@@ -269,8 +271,9 @@ export async function runJevTurn(req: TurnRequest) {
       raw: '（送信ターンは Jev を呼ばず、テンプレートで確認画面を作っています）\n' + express,
     };
   }
-  const {answers, usage} = await askJev(req.consultation ?? '');
-  const express = buildExpress(answers);
+  const consultation = req.consultation ?? '';
+  const {answers, usage} = await askJev(consultation);
+  const express = buildExpress(answers, consultation);
   const parts = a2ui.parseResponse(`<a2ui>\n${express}\n</a2ui>`);
   return {
     interactionId: 'jev',
