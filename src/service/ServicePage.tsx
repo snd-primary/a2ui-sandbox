@@ -358,7 +358,10 @@ export function ServicePage() {
                   <span className="svc-form-kind">{turn.afterSubmit ? '受付内容' : 'ご相談フォーム'}</span>
                   <span className="svc-form-note">{turn.afterSubmit ? '送信が完了しました' : '分かる範囲でご入力ください'}</span>
                 </div>
-                {processor && <SurfaceHost key={`${turn.kit}-${catalogName}-${turn.raw.length}`} processor={processor} />}
+                {/* 内側の余白はこの枠が持つ。AI が Card で包まないフォームを返しても余白が消えないように */}
+                <div className="svc-form-body">
+                  {processor && <SurfaceHost key={`${turn.kit}-${catalogName}-${turn.raw.length}`} processor={processor} />}
+                </div>
               </div>
             </div>
           )}

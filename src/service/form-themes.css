@@ -22,8 +22,22 @@
 .svc-form[data-theme] .a2ui-chip {
   font-weight: 400 !important; /* 標準のチップは太字なので戻す */
 }
+/* 内側の余白は、AI が選ぶ Card ではなくアプリ側の枠（.svc-form-body）で付ける。
+   AI は Card で包まずに Column から始めることがあり、Card に付けると余白が消えるため */
 .svc-form[data-theme] .a2ui-card {
   box-shadow: none;
+  margin: 0;
+  padding: 0;
+}
+/* 旧デザインは標準の Card の余白を使うので、Card がないときだけ枠で補う */
+.svc-form:not([data-theme]) .svc-form-body:not(:has(.a2ui-card)) {
+  padding: 24px;
+  border-radius: inherit;
+  background: #fff;
+}
+/* きっちり・やわらかの Card は自分の枠と余白を持っているので、二重にしない */
+.svc-form .svc-form-body:has(.kc-card, .yw-card) {
+  padding: 0 !important;
 }
 
 /* =====================================================================
@@ -46,7 +60,9 @@
   background: transparent;
   border: none;
   border-radius: 0;
-  padding: 40px 48px 44px;
+}
+.svc-form[data-theme='paper'] .svc-form-body {
+  padding: 48px 56px 52px;
 }
 .svc-form[data-theme='paper'] h2 {
   margin: 0 0 6px;
@@ -263,9 +279,10 @@
   background: transparent;
   border: none;
   border-radius: 0;
-  margin: 0;
   width: auto;
-  padding: 32px var(--q-pad) 32px;
+}
+.svc-form[data-theme='quiet'] .svc-form-body {
+  padding: 32px var(--q-pad);
 }
 .svc-form[data-theme='quiet'] a2ui-basic-column > :is(div, .a2ui-column),
 .svc-form[data-theme='quiet'] a2ui-basic-column {
@@ -629,7 +646,9 @@
   background: transparent;
   border: none;
   border-radius: 0;
-  padding: 32px 36px 40px;
+}
+.svc-form[data-theme='public'] .svc-form-body {
+  padding: 40px 44px 48px;
 }
 .svc-form[data-theme='public'] h2 {
   margin: 0;
