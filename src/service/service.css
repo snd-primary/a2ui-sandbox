@@ -171,7 +171,10 @@
   display: block;
   box-sizing: border-box;
   width: 100%;
-  min-height: 150px;
+  /* 最初は2行分。書いた量に合わせて伸び、上限を超えたら中でスクロールする */
+  min-height: 92px;
+  max-height: 320px;
+  field-sizing: content;
   font: inherit;
   font-size: 17px;
   line-height: 1.8;

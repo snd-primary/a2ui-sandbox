@@ -183,7 +183,7 @@ export function ServicePage() {
             </label>
             <textarea
               id="consultation"
-              rows={5}
+              rows={2}
               value={consultation}
               placeholder="いまの状況を、思いつくまま書いてください。例: 親から相続した実家が空き家になっています。雨漏りもしていて、できれば売りたいと思っています。"
               onChange={e => setConsultation(e.target.value)}
