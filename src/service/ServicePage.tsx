@@ -305,13 +305,19 @@ export function ServicePage() {
                     ? `${ENGINES[settings.current.engine]} で生成中…`
                     : `${ENGINES[turn.engine]}${turn.model ? `（${turn.model}）` : ''}・${KITS[turn.kit]}で生成（サーバー内の処理 ${(turn.elapsedMs / 1000).toFixed(2)} 秒）`}
                 </span>
-                {!loading && turn?.afterSubmit && (
-                  <a className="devbar-link" href="#staff" target="_blank" rel="noreferrer">
-                    担当者の画面で見る →
-                  </a>
-                )}
                 {timer}
               </div>
+              {/* 同じタブで移ると入力途中のフォームが消えるので、別のタブで開く */}
+              {!loading && turn && (
+                <div className="devbar-staff">
+                  <a className="devbar-button" href="#staff" target="_blank" rel="noreferrer">
+                    担当者の画面を開く →
+                  </a>
+                  <span className="devbar-note">
+                    {turn.afterSubmit ? '送信した相談が届いています（別のタブで開きます）' : 'この相談は、下のフォームを送信すると届きます（別のタブで開きます）'}
+                  </span>
+                </div>
+              )}
               {!loading && turn && (
                 <div className="devbar-outputs">
                   <details>
