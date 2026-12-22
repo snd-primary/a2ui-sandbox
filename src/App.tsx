@@ -2,10 +2,12 @@ import {useEffect, useState} from 'react';
 import {Stage2Compare} from './stages/Stage2Compare';
 import {EvalViewer} from './stages/EvalViewer';
 import {ServicePage} from './service/ServicePage';
+import {StaffPage} from './service/StaffPage';
 import {DemoBanner, SiteFooter, SiteHeader, SiteInfo} from './service/Site';
 
-// 画面は2つ。URL の # で切り替える。
+// 画面は3つ。URL の # で切り替える。
 //   （なし）… 相談者が見るサービス画面（AI がフォームを組み立てる）
+//   #staff … 担当者が見る画面（送信された相談を読む）
 //   #dev    … 開発用: 段階1〜2 の手書き JSON の見比べと、評価結果のビューア
 function useHash() {
   const [hash, setHash] = useState(location.hash);
@@ -20,6 +22,7 @@ function useHash() {
 export default function App() {
   const hash = useHash();
   if (hash === '#dev') return <DevPage />;
+  if (hash === '#staff') return <StaffPage />;
   return (
     <div className="svc">
       <DemoBanner />

@@ -1,0 +1,160 @@
+/* 担当者の画面。色と文字はサービス画面（service.css の .svc）の変数をそのまま使う */
+.staff {
+  min-height: 100vh;
+}
+.staff-header,
+.staff-body,
+.staff-empty,
+.staff > .svc-error {
+  box-sizing: border-box;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+.staff-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding-top: 32px;
+  padding-bottom: 24px;
+  font-size: 14px;
+}
+.staff-header h1 {
+  margin: 0 auto 0 0;
+  font-size: 24px;
+}
+.staff-header button {
+  font: inherit;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+.staff-empty {
+  color: var(--sub);
+}
+.staff-body {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+  padding-bottom: 64px;
+}
+.staff-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.staff-list button {
+  font: inherit;
+  text-align: left;
+  padding: 12px 14px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.staff-list button:hover {
+  background: var(--fill);
+}
+.staff-list button[aria-current='true'] {
+  background: var(--accent-soft);
+}
+.staff-list-time {
+  display: block;
+  color: var(--sub);
+  font-size: 12px;
+}
+.staff-list-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.staff-detail {
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+.staff-detail section {
+  margin-bottom: 32px;
+}
+.staff-detail h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.staff-consultation {
+  margin: 0;
+  padding: 16px 20px;
+  border-radius: 10px;
+  background: var(--fill);
+  white-space: pre-wrap;
+}
+.staff-detail dl {
+  margin: 0;
+}
+.staff-detail dl > div {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+.staff-detail dt {
+  color: var(--sub);
+}
+.staff-detail dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.staff-missing dd {
+  color: #8a2c17;
+  font-weight: 400;
+}
+.staff-unchanged {
+  display: block;
+  color: var(--sub);
+  font-size: 12px;
+  font-weight: 400;
+}
+.staff-none {
+  margin: 0;
+  color: var(--sub);
+  font-size: 14px;
+}
+.staff-detail ul {
+  margin: 0;
+  padding-left: 20px;
+}
+.staff-meta {
+  margin: 0;
+  color: var(--sub);
+  font-size: 12px;
+}
+@media (max-width: 820px) {
+  .staff-header,
+  .staff-body {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .staff-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .staff-detail {
+    padding: 20px;
+  }
+  .staff-detail dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}

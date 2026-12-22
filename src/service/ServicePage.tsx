@@ -99,11 +99,13 @@ export function ServicePage() {
   const resultRef = useRef<HTMLElement>(null);
   // Gemini 側の会話 ID。2ターン目以降はこれを送って会話を続ける
   const interactionId = useRef<string | undefined>(undefined);
+  // いまの相談の番号と、送った時点の相談文。フォームの送信に添えて、担当者の画面で元の文章と一緒に読めるようにする
+  const current = useRef({id: '', consultation: ''});
   // 送信ボタン（processor のコールバック）からも最新の設定を読めるように ref にも持つ
   const settings = useRef({engine, kit});
   settings.current = {engine, kit};
 
-  async function send(body: {consultation?: string; action?: unknown}) {
+  async function send(body: {consultation?: string; action?: unknown; submission?: unknown}) {
     const t0 = performance.now();
     setStartedAt(t0);
     setLoading(true);
@@ -143,6 +145,7 @@ export function ServicePage() {
 
   function start() {
     interactionId.current = undefined; // 新しい相談は会話をリセット
+    current.current = {id: crypto.randomUUID(), consultation};
     setTurn(null);
     void send({consultation});
   }
@@ -151,7 +154,9 @@ export function ServicePage() {
   const processor = useMemo(() => {
     if (!turn) return null;
     const catalog = turn.kit === 'akiya' ? akiyaCatalog : LOOKS[catalogName];
-    const p = createProcessor(catalog, turn.kit === 'akiya' ? 'akiya' : catalogName, action => void send({action}));
+    const p = createProcessor(catalog, turn.kit === 'akiya' ? 'akiya' : catalogName, action =>
+      void send({action, submission: {...current.current, formMessages: turn.messages}}),
+    );
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     p.processMessages(structuredClone(turn.messages) as any);
     return p;
@@ -210,6 +215,9 @@ export function ServicePage() {
                 <span className="devbar-tag">検証用</span>
                 <a className="devbar-link" href="#dev">
                   段階1〜2・評価結果 →
+                </a>
+                <a className="devbar-link" href="#staff" target="_blank" rel="noreferrer">
+                  担当者の画面 →
                 </a>
                 {timer}
               </div>
@@ -297,6 +305,11 @@ export function ServicePage() {
                     ? `${ENGINES[settings.current.engine]} で生成中…`
                     : `${ENGINES[turn.engine]}${turn.model ? `（${turn.model}）` : ''}・${KITS[turn.kit]}で生成（サーバー内の処理 ${(turn.elapsedMs / 1000).toFixed(2)} 秒）`}
                 </span>
+                {!loading && turn?.afterSubmit && (
+                  <a className="devbar-link" href="#staff" target="_blank" rel="noreferrer">
+                    担当者の画面で見る →
+                  </a>
+                )}
                 {timer}
               </div>
               {!loading && turn && (
