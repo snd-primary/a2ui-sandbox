@@ -661,6 +661,20 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  /* fieldset の既定の枠と余白を消す */
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+/* 生成中。無効なラジオは選択の印も灰色になるので、いまの設定が分かるよう、選んでいる項目だけ文字色で目立たせる */
+.devbar-rows:disabled label {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.devbar-rows:disabled label:has(input:checked) {
+  opacity: 1;
+  color: #f2c14e;
 }
 .devbar-row {
   display: grid;

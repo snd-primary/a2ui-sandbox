@@ -235,7 +235,8 @@ export function ServicePage() {
                 </a>
               </>}
             >
-              <div className="devbar-rows">
+              {/* 生成中に設定を変えると、画面の表示と実際に生成に使った設定がずれるので、まとめて操作できなくする */}
+              <fieldset className="devbar-rows" disabled={loading}>
                 <div className="devbar-row">
                   <span className="devbar-key">AI</span>
                   <span className="devbar-group">
@@ -294,7 +295,7 @@ export function ServicePage() {
                     ))}
                   </span>
                 </div>
-              </div>
+              </fieldset>
               <ul className="devbar-help">
                 <li>{ENGINE_HELP[engine]}</li>
                 <li>{KIT_HELP[engine === 'jev' ? 'akiya' : kit]}</li>
