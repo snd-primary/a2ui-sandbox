@@ -70,7 +70,7 @@ async function turn(request: Request, env: Env): Promise<Response> {
   } catch (e) {
     // 詳しい内容はログ（wrangler tail）にだけ出す
     console.error('[turn]', engine, e);
-    return fail(500, 'AI の返答を受け取れませんでした');
+    return fail(500, 'AI の返答を受け取れませんでした。時間をおいてもう一度お試しください');
   }
 }
 

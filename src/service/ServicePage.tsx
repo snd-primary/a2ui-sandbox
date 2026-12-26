@@ -49,6 +49,9 @@ type Turn = {
   afterSubmit: boolean; // フォーム送信への返答か
 };
 
+// サーバーから理由が返ってこなかったときの文
+const GENERIC_ERROR = 'うまく受け付けられませんでした。時間をおいてもう一度お試しください。';
+
 // 相談文の書き出し例（押すと入力欄に入る）
 const EXAMPLES = [
   {
@@ -121,7 +124,11 @@ export function ServicePage() {
         body: JSON.stringify({...body, interactionId: interactionId.current, catalog: usedKit, engine}),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? res.statusText);
+      if (!res.ok) {
+        // 何が起きたか・どうすればいいかはサーバーの文が伝えるので、そのまま出す
+        setError(data.error ?? GENERIC_ERROR);
+        return;
+      }
       interactionId.current = data.interactionId;
       setTurn({
         engine: data.engine ?? engine,
@@ -137,7 +144,9 @@ export function ServicePage() {
       setLastMs(ms);
       if (!body.action) setLastByEngine(prev => ({...prev, [engine]: ms}));
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      // サーバーに届かなかった・返答が JSON でなかったなど。原因は英語なので画面には出さない
+      console.error(e);
+      setError(GENERIC_ERROR);
     } finally {
       setLoading(false);
       setStartedAt(null);
@@ -299,7 +308,7 @@ export function ServicePage() {
       <section className="svc-flow" ref={resultRef}>
         <div className="svc-container">
 
-          {error && <p className="svc-error">うまく受け付けられませんでした。時間をおいてもう一度お試しください。（{error}）</p>}
+          {error && <p className="svc-error">{error}</p>}
 
           {(loading || turn) && (
             <DevBar
